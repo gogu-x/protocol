@@ -261,6 +261,14 @@ message BattleGrant {
   }
 }
 
+// 战斗快照内的实际穿戴装备；没有主动技能时仅展示。
+message BattleCarriedItem {
+  int32 config_id = 1;
+  string name = 2;
+  string icon_key = 3;
+  string skill_id = 4;
+}
+
 // 可控单位及其可用技能。
 message BattleControl {
   // 只有拥有者的控制快照携带可领取掉落。
@@ -277,4 +285,7 @@ message BattleControl {
   int64 next_ready_ms = 6;
   reserved 4;
   reserved "ready_tick";
+  repeated BattleCarriedItem carried_items = 12;
+  // 开始下一次行动前，仍需要经过的自身行动次数。
+  map<string, int32> skill_wait_actions = 13;
 }
