@@ -315,7 +315,7 @@ message BattleControl {
   int64 next_ready_ms = 6;
   reserved 4;
   reserved "ready_tick";
-  repeated BattleCarriedItem carried_items = 12;
+  repeated BattleCarriedItem carried_items = 14;
   // 开始下一次行动前，仍需要经过的自身行动次数。
-  map<string, int32> skill_wait_actions = 13;
+  map<string, int32> skill_wait_actions = 15;
 }
