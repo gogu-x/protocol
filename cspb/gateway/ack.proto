@@ -3,12 +3,15 @@ syntax = "proto3";
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_gateway";
 
 import "cspb/common/error.proto";
+import "cspb/common/server_time.proto";
 import "cspb/gateway/struct.proto";
 
 // 网关登录响应
 message LoginAck {
   // 请求处理结果
   ErrCode code = 1;
+  // 登录成功后返回当前区服游戏时间。
+  ServerTime server_time = 2;
 }
 
 // 网关注册响应

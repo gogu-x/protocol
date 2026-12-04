@@ -3,6 +3,7 @@ syntax = "proto3";
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_auth";
 
 import "cspb/common/error.proto";
+import "cspb/common/server_time.proto";
 
 // 登录游戏响应
 message LoginGameAck {
@@ -10,4 +11,6 @@ message LoginGameAck {
   ErrCode code = 1;
   // 登录成功后的玩家编号
   uint64 uid = 2;
+  // 登录成功后返回当前区服游戏时间。
+  ServerTime server_time = 3;
 }

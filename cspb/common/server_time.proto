@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_common";
+
+// 玩家所在区服的游戏时钟，包含运维设置的游戏时间偏移。
+message ServerTime {
+  // 自 Unix 纪元起的毫秒数。
+  int64 unix_ms = 1;
+  // 采样时区服当地时间相对 UTC 的分钟数。
+  int32 utc_offset_minutes = 2;
+}
