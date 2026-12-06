@@ -38,5 +38,8 @@ message RefineRoleSoulJadeReq {
   // 期望版本号
   uint64 expected_revision = 2;
   // 目标魂玉实例编号
-  string instance_id = 3;
+  reserved 3; // 旧版整组洗练目标，避免跨版本误洗。
+  string target_instance_id = 4;
+  int32 attribute = 5;
+  string material_instance_id = 6;
 }

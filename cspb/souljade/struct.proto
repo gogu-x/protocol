@@ -35,6 +35,8 @@ message SoulJadeItem {
   string rarity = 9;
   // 图标资源标识
   string icon_key = 10;
+  // 当前等级可重铸出的属性（含效果词条）。
+  repeated int32 refine_attributes = 11;
 }
 
 // 魂玉槽位信息
