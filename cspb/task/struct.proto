@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_task";
+
+// 任务分类，对应 TaskCfg.category
+enum TaskCategory {
+  // 未指定，查询时表示全部分类
+  TASK_CATEGORY_ALL = 0;
+  // 主线任务，按 next_id 链式推进
+  TASK_CATEGORY_MAIN = 1;
+  // 每日任务，服务器本地每日 0 点重置
+  TASK_CATEGORY_DAILY = 2;
+  // 每周任务，服务器本地每周一 0 点重置
+  TASK_CATEGORY_WEEKLY = 3;
+}
+
+// 单个任务的进度和领取状态
+message TaskState {
+  // 任务编号，对应 TaskCfg.id
+  int32 id = 1;
+  // 当前进度，不超过目标值
+  int64 progress = 2;
+  // 本周期是否已领取奖励
+  bool claimed = 3;
+}

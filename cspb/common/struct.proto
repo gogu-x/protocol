@@ -10,16 +10,20 @@ message AssetBalance {
   int64 count = 2;
 }
 
-// 成长属性加成；100 表示提升 10%
-message GrowthBonuses {
-  // 生命千分比加成
-  int32 max_hp_permille = 1;
-  // 攻击千分比加成
-  int32 attack_permille = 2;
-  // 防御千分比加成
-  int32 defense_permille = 3;
-  // 速度千分比加成
-  int32 speed_permille = 4;
+// 通用奖励条目；资源类型由 ItemCfg.type 决定
+message RewardItem {
+  // 资源编号，对应 ItemCfg.id
+  int32 id = 1;
+  // 奖励数量
+  int64 count = 2;
+}
+
+// 属性词条数值；词条含义和数值类型见 BuffCfg
+message BuffValue {
+  // 属性词条编号，对应 BuffCfg.id
+  int32 buff_id = 1;
+  // 数值；千分比类型时 100 表示提升 10%
+  int64 value = 2;
 }
 
 // 角色权威战斗属性

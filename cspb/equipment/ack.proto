@@ -10,9 +10,9 @@ message GetRoleEquipmentAck {
   // 角色装备数据
   RoleEquipmentData data = 1;
   // 请求流水号
-  uint64 request_id = 3;
+  uint64 request_id = 2;
   // 请求处理结果
-  ErrCode code = 4;
+  ErrCode code = 3;
 }
 
 // 更换角色装备响应
@@ -20,7 +20,7 @@ message ChangeRoleEquipmentAck {
   // 角色装备数据
   RoleEquipmentData data = 1;
   // 请求流水号
-  uint64 request_id = 3;
+  uint64 request_id = 2;
   // 请求处理结果
-  ErrCode code = 4;
+  ErrCode code = 3;
 }

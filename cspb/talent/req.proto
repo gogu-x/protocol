@@ -12,10 +12,8 @@ message GetRoleTalentReq {
 message LearnRoleTalentReq {
   // 请求流水号
   uint64 request_id = 1;
-  // 期望版本号
-  uint64 expected_revision = 2;
   // 目标节点编号
-  int32 node_id = 3;
+  int32 node_id = 2;
 }
 
 // 重置角色天赋请求
@@ -23,8 +21,6 @@ message LearnRoleTalentReq {
 message ResetRoleTalentReq {
   // 请求流水号
   uint64 request_id = 1;
-  // 期望版本号
-  uint64 expected_revision = 2;
   // 目标分支编号
-  int32 branch = 3;
+  int32 branch = 2;
 }

@@ -172,8 +172,8 @@ message Role {
   repeated RoleEquip equips = 7;
   // 已装备魂玉的效果词条配置编号，游戏服提取后由战斗服还原被动效果
   repeated int32 soul_jade_effect_affix_ids = 9;
-  // 成长属性加成，仅由游戏服从玩家存档组装，忽略客户端输入
-  GrowthBonuses growth_bonus = 8;
+  // 装备、魂玉、天赋等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
+  repeated BuffValue buffs = 8;
 }
 
 // 一条确定性战斗事件

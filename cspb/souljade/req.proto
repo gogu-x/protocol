@@ -13,33 +13,28 @@ message GetRoleSoulJadeReq {
 message ChangeRoleSoulJadeReq {
   // 请求流水号
   uint64 request_id = 1;
-  // 期望版本号
-  uint64 expected_revision = 2;
   // 目标槽位编号
-  int32 slot = 3;
+  int32 slot = 2;
   // 目标魂玉实例编号
-  string instance_id = 4;
+  string instance_id = 3;
 }
 
 // 升级角色魂玉请求
 message UpgradeRoleSoulJadeReq {
   // 请求流水号
   uint64 request_id = 1;
-  // 期望版本号
-  uint64 expected_revision = 2;
   // 目标魂玉实例编号
-  string instance_id = 3;
+  string instance_id = 2;
 }
 
 // 洗炼角色魂玉请求
 message RefineRoleSoulJadeReq {
   // 请求流水号
   uint64 request_id = 1;
-  // 期望版本号
-  uint64 expected_revision = 2;
   // 目标魂玉实例编号
-  reserved 3; // 旧版整组洗练目标，避免跨版本误洗。
-  string target_instance_id = 4;
-  int32 attribute = 5;
-  string material_instance_id = 6;
+  string target_instance_id = 2;
+  // 要洗练的词条属性编号
+  int32 attribute = 3;
+  // 作为材料消耗的魂玉实例编号
+  string material_instance_id = 4;
 }

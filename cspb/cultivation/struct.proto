@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_cultivation";
+
+// 修炼数据，丹药数量由公共资源 AssetsNtf 下发
+message CultivationData {
+  // 当前境界编号，对应 CultivationRealmCfg.id
+  int32 realm_id = 1;
+  // 当前境界已积累修为
+  double progress = 2;
+  // 登录角色的实际等级，供功能入口展示
+  int32 role_level = 3;
+}

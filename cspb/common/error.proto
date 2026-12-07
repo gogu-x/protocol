@@ -36,8 +36,6 @@ enum ErrCode {
   LOADOUT_UNAVAILABLE = -4001;
   // 配置不可用
   CONFIG_UNAVAILABLE = -4002;
-  // 数据版本已过期
-  STALE_REVISION = -4003;
   // 槽位无效
   INVALID_SLOT = -4004;
   // 未拥有该物品
@@ -90,4 +88,10 @@ enum ErrCode {
   ACTV_REWARD_NOT_READY = -6006;
   // 活动奖励已领取
   ACTV_REWARD_ALREADY_CLAIMED = -6007;
+  // 任务不存在或当前不可操作
+  TASK_NOT_FOUND = -7001;
+  // 任务尚未完成
+  TASK_NOT_COMPLETED = -7002;
+  // 任务奖励已领取
+  TASK_ALREADY_CLAIMED = -7003;
 }

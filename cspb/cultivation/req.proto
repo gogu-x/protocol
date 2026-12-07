@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_cultivation";
+
+// 查询修炼数据请求，服务端先结算离线修为
+message GetCultivationReq {
+  // 请求流水号
+  uint64 request_id = 1;
+}
+
+// 服用丹药请求
+message UseCultivationPillReq {
+  // 请求流水号
+  uint64 request_id = 1;
+  // 丹药资源编号，对应 CultivationPillCfg.id
+  int32 pill_id = 2;
+}
+
+// 境界突破请求
+message CultivationBreakthroughReq {
+  // 请求流水号
+  uint64 request_id = 1;
+}

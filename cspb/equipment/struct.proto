@@ -2,6 +2,8 @@ syntax = "proto3";
 
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_equipment";
 
+import "cspb/common/struct.proto";
+
 // 装备槽位；客户端展示文字仅由客户端本地化，服务端使用枚举进行校验
 enum EquipSlot {
   // 未指定
@@ -24,41 +26,18 @@ enum EquipSlot {
 message EquipmentItem {
   // 实例编号
   string instance_id = 1;
-  // 配置编号
+  // 配置编号，对应 ItemCfg.id，名称和图标从 ItemCfg 读取
   int32 config_id = 2;
-  // 装备槽位
-  EquipSlot slot = 3;
   // 等级
-  int32 level = 4;
+  int32 level = 3;
   // 精炼等级
-  int32 refine_level = 5;
+  int32 refine_level = 4;
   // 是否已穿戴
-  bool equipped = 6;
-  // 最大生命值
-  int64 max_hp = 7;
-  // 攻击值
-  int64 attack = 8;
-  // 防御值
-  int64 defense = 9;
-  // 速度值
-  int64 speed = 10;
-  // 展示名称
-  string display_name = 11;
-  // 稀有度标识
-  string rarity = 12;
-  // 图标资源标识
-  string icon_key = 13;
+  bool equipped = 5;
+  // 装备提供的属性词条
+  repeated BuffValue buffs = 6;
 }
 
-// 装备槽位定义
-message EquipmentSlotDefinition {
-  // 装备槽位
-  EquipSlot slot = 1;
-  // 槽位名称
-  string name = 2;
-  // 图标资源标识
-  string icon_key = 3;
-}
 
 // 角色装备数据
 message RoleEquipmentData {
@@ -66,16 +45,8 @@ message RoleEquipmentData {
   string role_id = 1;
   // 角色等级
   int32 role_level = 2;
-  // 最大生命值
-  int64 max_hp = 3;
-  // 攻击值
-  int64 attack = 4;
-  // 防御值
-  int64 defense = 5;
-  // 速度值
-  int64 speed = 6;
+  // 已穿戴装备的属性词条汇总
+  repeated BuffValue buffs = 3;
   // 装备列表
-  repeated EquipmentItem items = 7;
-  // 装备槽位定义列表
-  repeated EquipmentSlotDefinition slots = 8;
+  repeated EquipmentItem items = 4;
 }

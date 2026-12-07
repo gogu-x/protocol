@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_task";
+
+import "cspb/common/error.proto";
+import "cspb/common/struct.proto";
+import "cspb/task/struct.proto";
+
+// 查询任务列表响应，主线只返回当前任务
+message GetTaskListAck {
+  // 请求流水号
+  uint64 request_id = 1;
+  // 请求处理结果
+  ErrCode code = 2;
+  // 任务状态列表
+  repeated TaskState tasks = 3;
+}
+
+// 领取任务奖励响应，资源变化另由 AssetsNtf 推送
+message ClaimTaskAck {
+  // 请求流水号
+  uint64 request_id = 1;
+  // 请求处理结果
+  ErrCode code = 2;
+  // 领取后的任务状态；主线领取后为下一个主线任务
+  TaskState task = 3;
+  // 本次发放的奖励
+  repeated RewardItem rewards = 4;
+}
+
+// 任务列表变化通知：进度推进、完成、领奖、周期刷新或主线切换后推送全部分类的当前任务，客户端整体替换本地列表
+message TaskNtf {
+  // 全部分类的任务状态，主线只包含当前任务
+  repeated TaskState tasks = 1;
+}
