@@ -1,0 +1,62 @@
+syntax = "proto3";
+option go_package = "github.com/gogu-x/gogs/pb/sspb";
+
+// 项目签名与请求回执关联。
+message GMAuth {
+  string project = 1;
+  int64 timestamp = 2;
+  bytes signature = 3;
+  bytes request = 4;
+}
+
+// 区服节点上报。
+message GMPresenceReq {
+  GMAuth auth = 1;
+  int32 server = 2;
+  int32 node = 3;
+  bool test = 4;
+  reserved 5, 6;
+  uint32 online_count = 7;
+}
+
+message GMPresenceAck {
+  GMAuth auth = 1;
+  bool known = 2;
+  bool open = 3;
+}
+
+// 仅按目标 UID 查询网关归属，不加载角色。
+message GMLocateReq {
+  GMAuth auth = 1;
+  int32 server = 2;
+  int32 node = 3;
+  uint64 uID = 4;
+}
+
+message GMLocateAck {
+  GMAuth auth = 1;
+  bool resident = 2;
+  bool online = 3;
+}
+
+// 管理指令只在校验后交给玩家。
+message GMCommand {
+  string task = 1;
+  uint64 uID = 2;
+  reserved 3 to 5;
+  string line = 6;
+}
+
+message GMExecuteReq {
+  GMAuth auth = 1;
+  int32 server = 2;
+  int32 node = 3;
+  GMCommand command = 4;
+}
+
+message GMExecuteAck {
+  GMAuth auth = 1;
+  string code = 2;
+  reserved 3;
+  string output = 4;
+}

@@ -2,6 +2,11 @@ syntax = "proto3";
 
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_gateway";
 
+// 渠道决定鉴权方式。vx 每次请求都需新的微信临时凭证。
+message ClientInfo {
+  string channel = 1;
+}
+
 // 网关登录请求
 message LoginReq {
   // 账号名
@@ -10,6 +15,8 @@ message LoginReq {
   string password = 2;
   // 目标服务器编号
   uint32 server_id = 3;
+  ClientInfo client_info = 4;
+  string auth_code = 5;
 }
 
 // 网关注册请求
@@ -20,6 +27,8 @@ message RegisterReq {
   string password = 2;
   // 目标服务器编号
   uint32 server_id = 3;
+  ClientInfo client_info = 4;
+  string auth_code = 5;
 }
 
 // 网关登出请求
@@ -30,4 +39,6 @@ message LogoutReq {
 message GetServerListReq {
   // 目标账号名
   string account = 1;
+  ClientInfo client_info = 2;
+  string auth_code = 3;
 }
