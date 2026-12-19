@@ -1,4 +1,5 @@
 syntax = "proto3";
+
 option go_package = "github.com/gogu-x/gogs/pb/sspb";
 
 // 项目签名与请求回执关联。
@@ -17,6 +18,10 @@ message GMPresenceReq {
   bool test = 4;
   reserved 5, 6;
   uint32 online_count = 7;
+  string environment = 8;      // 当前节点的运行环境。
+  bool authority = 9;          // 是否负责本区服的单次执行指令。
+  string catalog_version = 10; // 本节点支持的指令目录版本。
+  bytes command_catalog = 11;  // 由执行端注册表生成的 JSON 指令描述，用于展示和规划。
 }
 
 message GMPresenceAck {
@@ -39,12 +44,19 @@ message GMLocateAck {
   bool online = 3;
 }
 
-// 管理指令只在校验后交给玩家。
+// 管理指令由 Game 验证目标与参数后投递给所属业务。
 message GMCommand {
   string task = 1;
   uint64 uID = 2;
   reserved 3 to 5;
   string line = 6;
+  string scope = 7;            // player、server、global。空值仅兼容旧版玩家指令。
+  string execution_id = 8;     // 同一目标重试时复用的执行编号。
+  string environment = 9;      // 任务指定的运行环境。
+  string catalog_version = 10; // 任务使用的指令目录版本。
+  int64 expires_at = 11;       // 过期时间，Unix 秒。
+  bool require_authority = 12; // 仅允许本区服的负责节点执行。
+  bool read_only = 13;         // 查询请求只允许调用执行端注册的只读处理器。
 }
 
 message GMExecuteReq {

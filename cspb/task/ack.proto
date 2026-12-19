@@ -28,8 +28,12 @@ message ClaimTaskAck {
   repeated RewardItem rewards = 4;
 }
 
-// 任务列表变化通知：进度推进、完成、领奖、周期刷新或主线切换后推送全部分类的当前任务，客户端整体替换本地列表
+// 单条任务变化通知，客户端按任务编号更新列表
 message TaskNtf {
-  // 全部分类的任务状态，主线只包含当前任务
-  repeated TaskState tasks = 1;
+  oneof change {
+    // 新增或更新后的任务状态
+    TaskState task = 1;
+    // 离开列表的任务编号，包括已领取的主线任务和上周期任务
+    int32 removed_task_id = 2;
+  }
 }

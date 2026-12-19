@@ -166,13 +166,13 @@ message Role {
   int32 star = 4;
   // 突破等级
   int32 breakthrough = 5;
-  // 技能成长快照列表
+  // 技能成长快照列表（包含角色基础主动技能、已穿戴装备及法宝等来源汇总的主动技能）
   repeated RoleSkill skills = 6;
-  // 装备成长快照列表
+  // 装备成长快照列表（兼容展示与战中掉落引用）
   repeated RoleEquip equips = 7;
-  // 已装备魂玉的效果词条配置编号，游戏服提取后由战斗服还原被动效果
-  repeated int32 soul_jade_effect_affix_ids = 9;
-  // 装备、魂玉、天赋等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
+  // 魂玉、法宝、功法等所有养成来源汇总后的通用被动效果编号，对应 BattlePassiveCfg.id
+  repeated int32 passive_ids = 9;
+  // 装备、魂玉、天赋、法宝等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
   repeated BuffValue buffs = 8;
 }
 
@@ -237,6 +237,10 @@ message BattleEvent {
   bool guarded = 30;
   // 本次普攻伤害已消耗攻击者的反击机会。
   bool counter = 31;
+  // 直接产生本条伤害、治疗或状态的被动技能编号，非被动效果为 0。
+  int32 passive_id = 32;
+  // 在本条事件播放时提示的被动编号，按触发顺序排列。群体、多效果被动每次触发只提示一次。
+  repeated int32 triggered_passive_ids = 33;
 }
 
 // 已经举刀、尚未命中的单体重击，以战斗经过毫秒计时。
