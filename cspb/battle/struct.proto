@@ -174,6 +174,8 @@ message Role {
   repeated int32 passive_ids = 9;
   // 装备、魂玉、天赋、法宝等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
   repeated BuffValue buffs = 8;
+  // 游戏服从玩家存档读取的修炼境界，供战斗头像展示。
+  int32 cultivation_realm_id = 10;
 }
 
 // 一条确定性战斗事件
@@ -241,6 +243,8 @@ message BattleEvent {
   int32 passive_id = 32;
   // 在本条事件播放时提示的被动编号，按触发顺序排列。群体、多效果被动每次触发只提示一次。
   repeated int32 triggered_passive_ids = 33;
+  // 技能使用事件中，该技能下次可用的战斗经过毫秒，0 表示没有独立冷却。
+  int64 skill_ready_ms = 34;
 }
 
 // 已经举刀、尚未命中的单体重击，以战斗经过毫秒计时。
@@ -279,6 +283,8 @@ message BattleUnitResult {
   int64 guard_until_ms = 9;
   // 下次有效普攻可以触发反击。
   bool counter_ready = 10;
+  // 角色或怪物入场时的修炼境界编号，0 表示未提供。
+  int32 cultivation_realm_id = 11;
 }
 
 // 玩法服确认的一次发放，同场同单位的发放编号唯一。
@@ -320,6 +326,10 @@ message BattleControl {
   reserved 4;
   reserved "ready_tick";
   repeated BattleCarriedItem carried_items = 14;
-  // 开始下一次行动前，仍需要经过的自身行动次数。
-  map<string, int32> skill_wait_actions = 15;
+  reserved 15;
+  reserved "skill_wait_actions";
+  // 仍在冷却中的技能编号和各自可再次使用的战斗经过毫秒，包含开场冷却。
+  map<string, int64> skill_ready_ms = 16;
+  // 本单位入场的战斗经过毫秒，开局在场时为 0。
+  int64 entered_ms = 17;
 }
