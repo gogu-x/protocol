@@ -35,6 +35,13 @@ message RefineRoleSoulJadeReq {
   string target_instance_id = 2;
   // 要洗练的词条属性编号
   int32 attribute = 3;
-  // 作为材料消耗的魂玉实例编号
+  // 作为材料消耗的魂玉实例编号。确认结果时传生成该候选时已消耗的实例编号
   string material_instance_id = 4;
+  // 选择本玉第二格的分支词条编号，非零时不消耗材料，必须指定当前词条且 pool 为 0
+  int32 branch_id = 5;
+  // 普通洗练范围，0 为当前格全部候选，1 为属性，2 为单人可用特效，3 为组队特效
+  int32 pool = 6;
+  // 0 兼容直接洗练或切换分支，1 消耗材料产生候选，2 采用候选，3 保留原词条
+  // 2、3 的 attribute 传原词条编号，branch_id 和 pool 都为 0，不再次消耗材料
+  int32 refine_action = 7;
 }

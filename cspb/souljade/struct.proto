@@ -37,6 +37,12 @@ message SoulJadeItem {
   string icon_key = 10;
   // 当前等级可重铸出的属性（含效果词条）。
   repeated int32 refine_attributes = 11;
+  // 待确认洗练的原词条编号，确认前仍按 affixes 生效
+  int32 pending_attribute = 12;
+  // 已消耗的材料实例编号，确认时用于匹配本次结果
+  string pending_material_id = 13;
+  // 待确认的新词条，没有待确认洗练时为空
+  SoulJadeAffix pending_affix = 14;
 }
 
 // 魂玉槽位信息

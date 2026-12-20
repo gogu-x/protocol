@@ -18,6 +18,24 @@ enum BattleType {
   BATTLE_TYPE_STORY = 4;
   // 测试战斗
   BATTLE_TYPE_TEST = 5;
+  // 秘境探索，胜负按入口和怪物点独立结算。
+  BATTLE_TYPE_REALM = 6;
+}
+
+// 秘境已探明的点。坐标以地图左上为原点，宽高均为 1024。
+message RealmMapPoint {
+  int32 id = 1;
+  int32 x = 2;
+  int32 y = 3;
+  // 怪物组第一站位的配置编号，用与战斗相同的规则选择头像。
+  int32 monster_id = 4;
+  bool chest = 5;
+  bool boss = 6;
+  // 已击杀的坐标仅用于驱散迷雾，不显示也不可挑战。
+  bool cleared = 7;
+  string name = 8;
+  int32 reward_id = 9;
+  int64 reward_count = 10;
 }
 
 // 单位所属阵营

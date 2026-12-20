@@ -5,6 +5,31 @@ option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_battle";
 import "cspb/battle/struct.proto";
 import "cspb/common/error.proto";
 
+// 世界地图仅显示解锁情况和击杀数量，不透露任何迷雾内的点。
+message RealmEntryProgress {
+  string realm_id = 1;
+  bool unlocked = 2;
+  int32 cleared_monsters = 3;
+  int32 total_monsters = 4;
+}
+
+// 进入地图、领取秘藏和获胜结算后均返回当前入口的完整可见状态。
+message RealmMapAck {
+  ErrCode code = 1;
+  string realm_id = 2;
+  repeated RealmMapPoint points = 3;
+  int32 total_monsters = 4;
+  int32 cleared_monsters = 5;
+  // 仅本次成功开箱时返回。
+  int32 claimed_point_id = 6;
+  int32 center_x = 7;
+  int32 center_y = 8;
+  int32 initial_radius = 9;
+  int32 reveal_radius = 10;
+  // 仅查询世界地图概览时填写，realm_id 留空。
+  repeated RealmEntryProgress entries = 11;
+}
+
 // 战斗创建响应，战斗编号可能需要等待创建通知才能确定
 message StartBattleAck {
   // 战斗编号

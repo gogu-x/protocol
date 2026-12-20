@@ -26,8 +26,22 @@ message StartBattleReq {
   repeated InitialBattleMember initial_members = 11;
   // 加入指定开放战斗，由游戏服提供本人的权威角色。
   string join_battle_id = 9;
+  // 秘境入口与怪物点必须同时指定，由 Game 校验后选取怪物组。
+  string realm_id = 12;
+  int32 realm_point_id = 13;
   reserved 7;
   reserved "interactive";
+}
+
+message GetRealmMapReq {
+  string realm_id = 1;
+  // 世界地图请求各入口解锁状态和进度，无需指定入口。
+  bool overview = 2;
+}
+
+message ClaimRealmChestReq {
+  string realm_id = 1;
+  int32 point_id = 2;
 }
 
 // 动作序号在本场、同一单位内单调递增。
