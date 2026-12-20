@@ -4,12 +4,12 @@ option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_souljade";
 
 import "cspb/common/struct.proto";
 
-// 魂玉词条
-// 属性类型：1 生命、2 攻击、3 防御、4 速度；加成使用千分比
+// 魂玉数值词条。战斗被动固定绑定在对应魂玉上，不参与洗练
 message SoulJadeAffix {
-  // 词条编号：千分比类型的 BuffCfg.id，或 SoulJadeEffectAffixCfg.id
+  // BuffCfg.id，202 攻击、302 防御、402 速度、502 吸血、602 对首领增伤、
+  // 702 冰爆伤害加成、802 天雷伤害加成、902 合道
   int32 attribute = 1;
-  // 属性词条的千分比数值，效果词条为 0
+  // 原始千分比数值。合道仅放大本玉的其他数值词条
   int32 permille = 2;
 }
 
@@ -25,23 +25,23 @@ message SoulJadeItem {
   int32 level = 4;
   // 等级上限
   int32 max_level = 5;
-  // 词条列表
+  // 当前生效的词条列表，数量不超过本等级上限
   repeated SoulJadeAffix affixes = 6;
   // 升级消耗
   int64 upgrade_cost = 7;
-  // 洗炼消耗
+  // 停用，洗练消耗一枚材料魂玉
   int64 refine_cost = 8;
   // 稀有度标识
   string rarity = 9;
   // 图标资源标识
   string icon_key = 10;
-  // 当前等级可重铸出的属性（含效果词条）。
+  // 可洗练的词条编号范围，仅供展示，客户端不能指定词条或范围
   repeated int32 refine_attributes = 11;
-  // 待确认洗练的原词条编号，确认前仍按 affixes 生效
+  // 停用，洗练结果立即生效
   int32 pending_attribute = 12;
-  // 已消耗的材料实例编号，确认时用于匹配本次结果
+  // 停用
   string pending_material_id = 13;
-  // 待确认的新词条，没有待确认洗练时为空
+  // 停用
   SoulJadeAffix pending_affix = 14;
 }
 

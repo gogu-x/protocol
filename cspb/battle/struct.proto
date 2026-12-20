@@ -194,6 +194,8 @@ message Role {
   repeated BuffValue buffs = 8;
   // 游戏服从玩家存档读取的修炼境界，供战斗头像展示。
   int32 cultivation_realm_id = 10;
+  // 游戏服从已镶嵌魂玉组装的被动等级，键为 BattlePassiveCfg.id，值为对应的魂玉等级
+  map<int32, int32> passive_levels = 11;
 }
 
 // 一条确定性战斗事件
