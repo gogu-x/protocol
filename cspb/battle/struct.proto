@@ -154,7 +154,7 @@ enum BattleEventReason {
 
 // 角色携带的技能成长快照
 message RoleSkill {
-  // 技能配置编号
+  // 技能配置编号，对应 BattleSkillCfg.id
   int32 skill_config_id = 1;
   // 等级
   int32 level = 2;
@@ -184,18 +184,16 @@ message Role {
   int32 star = 4;
   // 突破等级
   int32 breakthrough = 5;
-  // 技能成长快照列表（包含角色基础主动技能、已穿戴装备及法宝等来源汇总的主动技能）
+  // 角色、装备、魂玉等来源汇总的技能及等级，技能类型由 BattleSkillCfg 决定。
   repeated RoleSkill skills = 6;
   // 装备成长快照列表（兼容展示与战中掉落引用）
   repeated RoleEquip equips = 7;
-  // 魂玉、法宝、功法等所有养成来源汇总后的通用被动效果编号，对应 BattlePassiveCfg.id
-  repeated int32 passive_ids = 9;
   // 装备、魂玉、天赋、法宝等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
   repeated BuffValue buffs = 8;
   // 游戏服从玩家存档读取的修炼境界，供战斗头像展示。
   int32 cultivation_realm_id = 10;
-  // 游戏服从已镶嵌魂玉组装的被动等级，键为 BattlePassiveCfg.id，值为对应的魂玉等级
-  map<int32, int32> passive_levels = 11;
+  reserved 9, 11;
+  reserved "passive_ids", "passive_levels";
 }
 
 // 一条确定性战斗事件
