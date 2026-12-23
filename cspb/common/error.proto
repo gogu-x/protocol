@@ -94,4 +94,18 @@ enum ErrCode {
   TASK_NOT_COMPLETED = -7002;
   // 任务奖励已领取
   TASK_ALREADY_CLAIMED = -7003;
+  // 跨服服务不可用
+  CROSS_UNAVAILABLE = -8001;
+  // 跨服请求超时
+  CROSS_TIMEOUT = -8002;
+  // 跨服房间创建失败
+  CROSS_ROOM_CREATE_FAILED = -8003;
+  // 跨服房间不存在或已关闭
+  CROSS_ROOM_NOT_FOUND = -8004;
+  // 跨服房间人数已满
+  CROSS_ROOM_FULL = -8005;
+  // 跨服房间请求或当前阶段无效
+  INVALID_CROSS_REQUEST = -8006;
+  // 玩家已在房间内
+  ALREADY_IN_CROSS_ROOM = -8007;
 }

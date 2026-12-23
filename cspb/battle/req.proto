@@ -29,6 +29,8 @@ message StartBattleReq {
   // 秘境入口与怪物点必须同时指定，由 Game 校验后选取怪物组。
   string realm_id = 12;
   int32 realm_point_id = 13;
+  // 多人秘境等房间制玩法关联的跨服房间编号。
+  string room_id = 14;
   reserved 7;
   reserved "interactive";
 }

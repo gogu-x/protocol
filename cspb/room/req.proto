@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_room";
+
+// 离开当前所在的玩法房间（建房与进房必须走具体玩法入口，此处仅保留房内通用席位操作）
+message LeaveRoomReq {
+  string room_id = 1;
+}
+
+// 组队准备阶段切换就绪状态
+message SetRoomReadyReq {
+  string room_id = 1;
+  bool ready = 2;
+}
+
+// 组队准备阶段由队长发起开始玩法
+message StartRoomReq {
+  string room_id = 1;
+}
+
+// 查询所在房间最新成员与阶段快照
+message GetRoomReq {
+  string room_id = 1;
+}
+
+// 队长切换房间是否公开招募展示
+message SetRoomRecruitReq {
+  string room_id = 1;
+  bool public_recruit = 2;
+}

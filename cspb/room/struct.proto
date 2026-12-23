@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_room";
+
+import "cspb/battle/struct.proto";
+
+// 玩法进入模式（单人与多人共用底层房间，单人建房即自动开局）
+enum RoomMode {
+  ROOM_MODE_UNSPECIFIED = 0;
+  // 单人模式（max_members=1，建房自动进入 PLAYING）
+  ROOM_MODE_SOLO = 1;
+  // 组队模式（max_members=N，先进入 WAITING 准备阶段）
+  ROOM_MODE_TEAM = 2;
+}
+
+// 底层多人/单人房间生命周期阶段
+enum RoomPhase {
+  ROOM_PHASE_UNSPECIFIED = 0;
+  // 组队准备阶段（可进队、退房、切换准备、队长开局）
+  ROOM_PHASE_WAITING = 1;
+  // 玩法进行阶段（单人直进或队长开局后进入）
+  ROOM_PHASE_PLAYING = 2;
+  // 房间已结算或关闭
+  ROOM_PHASE_FINISHED = 3;
+}
+
+// 房间成员公开快照
+message RoomMember {
+  uint64 uid = 1;
+  uint32 origin_server_id = 2;
+  string name = 3;
+  bool ready = 4;
+  Role role = 5;
+}
+
+// 房间公共状态快照
+message RoomSnapshot {
+  string room_id = 1;
+  string stage_id = 2;
+  RoomMode mode = 3;
+  RoomPhase phase = 4;
+  uint64 leader_uid = 5;
+  uint32 max_members = 6;
+  repeated RoomMember members = 7;
+  // 6 位短房间码，供同关卡或跨服快捷输入加入
+  string room_code = 8;
+  // 是否在同关卡公开队伍列表中展示招募
+  bool public_recruit = 9;
+}

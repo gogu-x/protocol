@@ -20,6 +20,8 @@ enum BattleType {
   BATTLE_TYPE_TEST = 5;
   // 秘境探索，胜负按入口和怪物点独立结算。
   BATTLE_TYPE_REALM = 6;
+  // 多人秘境探索（单人直开与组队共斗共用，进度与点位归属当前房间）。
+  BATTLE_TYPE_MULTI_REALM = 7;
 }
 
 // 秘境已探明的点。坐标以地图左上为原点，宽高均为 1024。

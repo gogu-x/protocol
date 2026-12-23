@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_multirealm";
+
+import "cspb/room/struct.proto";
+
+// 玩家点击秘境关卡并选择单人或组队进入（通过玩法驱动底层房间创建）
+message EnterMultiRealmReq {
+  string realm_id = 1;
+  RoomMode mode = 2;
+  uint32 max_members = 3;
+}
+
+// 玩家加入已有的多人秘境队伍房间（支持自路由 room_id 或 6 位短房间码 room_code）
+message JoinMultiRealmReq {
+  string room_id = 1;
+  string room_code = 2;
+}
+
+// 查询同关卡正在公开招募的多人秘境队伍列表（realm_id 为空时返回全部公开队伍）
+message ListMultiRealmRoomsReq {
+  string realm_id = 1;
+}
+
+// 查询多人秘境房间当前的公共地图状态
+message GetMultiRealmStateReq {
+  string room_id = 1;
+}
+
+// 开启多人秘境房间内已揭雾的公共秘藏宝箱
+message ClaimMultiRealmChestReq {
+  string room_id = 1;
+  int32 point_id = 2;
+}

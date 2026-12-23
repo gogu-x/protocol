@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_room";
+
+import "cspb/common/error.proto";
+import "cspb/room/struct.proto";
+
+message LeaveRoomAck {
+  ErrCode code = 1;
+  string room_id = 2;
+}
+
+message SetRoomReadyAck {
+  ErrCode code = 1;
+  RoomSnapshot room = 2;
+}
+
+message StartRoomAck {
+  ErrCode code = 1;
+  RoomSnapshot room = 2;
+}
+
+message GetRoomAck {
+  ErrCode code = 1;
+  RoomSnapshot room = 2;
+}
+
+message SetRoomRecruitAck {
+  ErrCode code = 1;
+  RoomSnapshot room = 2;
+}
+
+// 房间成员、队长或阶段变化时向房内成员推送的状态同步通知
+message RoomNtf {
+  RoomSnapshot room = 1;
+}
