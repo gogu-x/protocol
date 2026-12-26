@@ -295,6 +295,18 @@ message CrossCancelLadderMatchAck {
   LadderMode mode = 2;
 }
 
+// 客户端完成战斗加载页后上报 Cross；待本局所有真人全部加载完成（或兜底超时）后再正式创建 PVP 战斗
+message CrossLadderBattleReadyReq {
+  string match_id = 1;
+  CrossPlayerEndpoint operator = 2;
+}
+
+message CrossLadderBattleReadyAck {
+  ErrCode code = 1;
+  string match_id = 2;
+  string battle_id = 3;
+}
+
 // Cross 在选定 Battle 节点并创建 PVP 战斗前/后通知双方 Game BATTLE_CLIENT 完成本地预登记
 message CrossLadderBattlePreparedNtf {
   uint64 uid = 1;
