@@ -31,6 +31,8 @@ message StartBattleReq {
   int32 realm_point_id = 13;
   // 多人秘境等房间制玩法关联的跨服房间编号。
   string room_id = 14;
+  // 断线重连宽限秒数（>0 时超时自动托管，重连恢复手操）。
+  int32 reconnect_sec = 15;
   reserved 7;
   reserved "interactive";
 }
@@ -61,6 +63,15 @@ message InitialBattleMember {
   Role role = 2;
   uint32 server_id = 3;
   uint32 node_id = 4;
+  // 所属阵营，未指定时默认归属进攻方以兼容既有 PVE 多人开战请求。
+  BattleTeam team = 5;
+  // 机器人补位时填写的怪物表配置编号（BattleMonsterCfg.id）；>0 时该席位由 AI 机器人驱动。
+  int32 monster_config_id = 6;
+}
+
+// 玩家主动认输当前对战（1v1 立即结束，多人对战按阵营票数阈值生效）。
+message SurrenderBattleReq {
+  string battle_id = 1;
 }
 
 // 选择服务端已经为当前单位登记的掉落。

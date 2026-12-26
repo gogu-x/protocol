@@ -4,6 +4,7 @@ option go_package = "github.com/gogu-x/gogs/pb/sspb";
 
 import "cspb/battle/struct.proto";
 import "cspb/common/error.proto";
+import "cspb/ladder/struct.proto";
 import "cspb/multirealm/struct.proto";
 import "cspb/room/struct.proto";
 
@@ -208,4 +209,139 @@ message CrossClaimMultiRealmChestAck {
   int32 reward_id = 2;
   int64 reward_count = 3;
   MultiRealmState state = 4;
+}
+
+// ---------------- 天梯赛玩法跨服内部 RPC（兼容 1v1 / 3v3 / 5v5） ----------------
+
+// 由归属 Game 组装的天梯赛权威玩家档案与角色战斗快照
+message CrossLadderProfile {
+  CrossPlayerEndpoint endpoint = 1;
+  string name = 2;
+  int32 appearance_id = 3;
+  int32 realm_id = 4;
+  Role role = 5;
+}
+
+message CrossGetLadderInfoReq {
+  LadderMode mode = 1;
+  CrossLadderProfile profile = 2;
+}
+
+message CrossGetLadderInfoAck {
+  ErrCode code = 1;
+  LadderPlayerSummary summary = 2;
+}
+
+message CrossGetLadderRankReq {
+  LadderMode mode = 1;
+  int32 bracket_id = 2;
+  uint64 uid = 3;
+  uint32 origin_server_id = 4;
+}
+
+message CrossGetLadderRankAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int32 bracket_id = 3;
+  repeated LadderRankEntry entries = 4;
+  LadderRankEntry self_entry = 5;
+}
+
+message CrossGetLadderHistoryReq {
+  LadderMode mode = 1;
+  uint64 uid = 2;
+}
+
+message CrossGetLadderHistoryAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  repeated LadderMatchRecord records = 3;
+}
+
+message CrossClaimLadderTierReq {
+  LadderMode mode = 1;
+  int32 tier_id = 2;
+  CrossPlayerEndpoint operator = 3;
+}
+
+message CrossClaimLadderTierAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int32 tier_id = 3;
+  repeated int32 claimed_tier_ids = 4;
+}
+
+// 投递一张匹配票据（单排传 1 名成员，未来 3v3/5v5 预组队传整队成员并带 room_id）
+message CrossJoinLadderMatchReq {
+  LadderMode mode = 1;
+  string room_id = 2;
+  repeated CrossLadderProfile members = 3;
+}
+
+message CrossJoinLadderMatchAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int64 search_started_unix = 3;
+}
+
+message CrossCancelLadderMatchReq {
+  LadderMode mode = 1;
+  CrossPlayerEndpoint operator = 2;
+  LadderCancelReason reason = 3;
+}
+
+message CrossCancelLadderMatchAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+}
+
+// Cross 在选定 Battle 节点并创建 PVP 战斗前/后通知双方 Game BATTLE_CLIENT 完成本地预登记
+message CrossLadderBattlePreparedNtf {
+  uint64 uid = 1;
+  string match_id = 2;
+  string battle_id = 3;
+  uint32 battle_server_id = 4;
+  uint32 battle_node_id = 5;
+  BattleType battle_type = 6;
+  BattleTeam team = 7;
+  LadderMode mode = 8;
+  Role role = 9;
+}
+
+// 战斗终局后 Game 将结果回报 Cross 完成强幂等结算
+message CrossSettleLadderMatchReq {
+  string match_id = 1;
+  string battle_id = 2;
+  BattleOutcome outcome = 3;
+  int64 elapsed_ms = 4;
+  uint64 total_actions = 5;
+  CrossPlayerEndpoint operator = 6;
+}
+
+message CrossSettleLadderMatchAck {
+  ErrCode code = 1;
+  LadderSettlementDetail settlement = 2;
+  LadderPlayerSummary summary = 3;
+}
+
+// 玩家在 Game 突破大境界后同步至 Cross 触发赛区迁移与积分继承
+message CrossSyncLadderRealmReq {
+  CrossPlayerEndpoint operator = 1;
+  string name = 2;
+  int32 appearance_id = 3;
+  int32 realm_id = 4;
+}
+
+message CrossSyncLadderRealmAck {
+  ErrCode code = 1;
+  bool migrated = 2;
+  int32 new_bracket_id = 3;
+  int32 new_score = 4;
+}
+
+// Game 通知正在运行中的 BattleActor 某名玩家掉线或重连，用于 30 秒倒计时与单单位自动托管
+message BattlePlayerConnectionNtf {
+  string battle_id = 1;
+  uint64 uid = 2;
+  bool online = 3;
 }

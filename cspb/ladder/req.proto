@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_ladder";
+
+import "cspb/ladder/struct.proto";
+
+// 查询当前赛季天梯面板个人状态与恢复信息（mode 未指定时默认 1v1）。
+message GetLadderInfoReq {
+  LadderMode mode = 1;
+}
+
+// 查询指定大境界赛区天梯排行榜（bracket_id 为 0 时默认查询本人所在赛区）。
+message GetLadderRankReq {
+  LadderMode mode = 1;
+  int32 bracket_id = 2;
+}
+
+// 查询个人近期交锋录。
+message GetLadderHistoryReq {
+  LadderMode mode = 1;
+}
+
+// 领取指定段位的首达奖励。
+message ClaimLadderTierRewardReq {
+  LadderMode mode = 1;
+  int32 tier_id = 2;
+}
+
+// 开始天梯实时匹配（一期支持 1v1 单排，预留 3v3/5v5 模式）。
+message StartLadderMatchReq {
+  LadderMode mode = 1;
+}
+
+// 取消天梯实时匹配。
+message CancelLadderMatchReq {
+  LadderMode mode = 1;
+}

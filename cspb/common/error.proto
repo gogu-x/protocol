@@ -108,4 +108,20 @@ enum ErrCode {
   INVALID_CROSS_REQUEST = -8006;
   // 玩家已在房间内
   ALREADY_IN_CROSS_ROOM = -8007;
+  // 天梯赛尚未解锁
+  LADDER_LOCKED = -8101;
+  // 已在天梯匹配队列中
+  LADDER_ALREADY_MATCHING = -8102;
+  // 当前不在天梯匹配队列中
+  LADDER_NOT_MATCHING = -8103;
+  // 当前正在天梯对局中
+  LADDER_IN_BATTLE = -8104;
+  // 尚未达到该段位领取条件
+  LADDER_TIER_NOT_REACHED = -8105;
+  // 段位首达奖励已领取
+  LADDER_TIER_ALREADY_CLAIMED = -8106;
+  // 赛季结算切换中，暂不可匹配
+  LADDER_SEASON_SETTLING = -8107;
+  // 无效的天梯请求或模式参数
+  INVALID_LADDER_REQUEST = -8108;
 }

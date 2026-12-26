@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_ladder";
+
+import "cspb/battle/struct.proto";
+
+// 天梯赛对战模式（值同时对应单方目标人数，兼容 1v1 / 3v3 / 5v5 扩展）。
+enum LadderMode {
+  LADDER_MODE_UNSPECIFIED = 0;
+  LADDER_MODE_1V1 = 1;
+  LADDER_MODE_3V3 = 3;
+  LADDER_MODE_5V5 = 5;
+}
+
+// 玩家当前所处的天梯匹配/对局阶段。
+enum LadderPlayerPhase {
+  LADDER_PLAYER_PHASE_UNSPECIFIED = 0;
+  LADDER_PLAYER_PHASE_IDLE = 1;
+  LADDER_PLAYER_PHASE_SEARCHING = 2;
+  LADDER_PLAYER_PHASE_MATCHED_VS = 3;
+  LADDER_PLAYER_PHASE_IN_BATTLE = 4;
+}
+
+// 匹配取消原因。
+enum LadderCancelReason {
+  LADDER_CANCEL_REASON_UNSPECIFIED = 0;
+  LADDER_CANCEL_REASON_USER = 1;
+  LADDER_CANCEL_REASON_TIMEOUT = 2;
+  LADDER_CANCEL_REASON_BREAKTHROUGH = 3;
+  LADDER_CANCEL_REASON_BATTLE_FAILED = 4;
+  LADDER_CANCEL_REASON_SEASON_END = 5;
+  LADDER_CANCEL_REASON_SERVER_CLOSING = 6;
+}
+
+// 匹配成功 VS 过场与恢复时展示的单名参战者信息。
+message LadderFighterInfo {
+  uint64 uid = 1;
+  uint32 origin_server_id = 2;
+  string name = 3;
+  int32 realm_id = 4;
+  int32 appearance_id = 5;
+  int32 score = 6;
+  int32 rank = 7;
+  int32 win_rate_pct = 8;
+  int32 win_streak = 9;
+  BattleTeam team = 10;
+  bool is_bot = 11;
+  int32 monster_config_id = 12;
+}
+
+// 排行榜条目。
+message LadderRankEntry {
+  int32 rank = 1;
+  uint64 uid = 2;
+  uint32 origin_server_id = 3;
+  string name = 4;
+  int32 realm_id = 5;
+  int32 appearance_id = 6;
+  int32 score = 7;
+  int32 win_rate_pct = 8;
+}
+
+// 交锋录与结算中记录的参战成员摘要（支持 1v1 及 3v3/5v5 双方数组）。
+message LadderMatchMember {
+  uint64 uid = 1;
+  string name = 2;
+  int32 realm_id = 3;
+  int32 appearance_id = 4;
+  int32 score = 5;
+  bool is_bot = 6;
+}
+
+// 单场天梯交锋记录。
+message LadderMatchRecord {
+  string match_id = 1;
+  LadderMode mode = 2;
+  bool victory = 3;
+  bool draw = 4;
+  int32 score_delta = 5;
+  int32 streak_bonus = 6;
+  int32 cross_realm_bonus = 7;
+  int32 rounds = 8;
+  int64 finished_unix = 9;
+  repeated LadderMatchMember allies = 10;
+  repeated LadderMatchMember opponents = 11;
+}
+
+// 玩家天梯主界面个人与赛季摘要。
+message LadderPlayerSummary {
+  int32 season_id = 1;
+  string season_name = 2;
+  int64 season_end_unix = 3;
+  LadderMode mode = 4;
+  int32 bracket_id = 5;
+  int32 realm_id = 6;
+  int32 score = 7;
+  int32 peak_score = 8;
+  int32 wins = 9;
+  int32 losses = 10;
+  int32 win_streak = 11;
+  int32 bracket_rank = 12;
+  int32 protect_games_left = 13;
+  repeated int32 claimed_tier_ids = 14;
+  LadderPlayerPhase phase = 15;
+  int64 search_started_unix = 16;
+  string active_match_id = 17;
+  string active_battle_id = 18;
+  BattleTeam self_team = 19;
+  repeated LadderFighterInfo active_attackers = 20;
+  repeated LadderFighterInfo active_defenders = 21;
+  // 当前生效段位编号（默认新玩家无积分时为初始段位 1）。
+  int32 tier_id = 22;
+  // 是否已产生天梯积分/战绩（false 表示默认无积分，仅展示初始段位）。
+  bool has_score = 23;
+}
+
+// 单场天梯对局结算明细。
+message LadderSettlementDetail {
+  string match_id = 1;
+  string battle_id = 2;
+  LadderMode mode = 3;
+  bool victory = 4;
+  bool draw = 5;
+  int32 score_before = 6;
+  int32 score_after = 7;
+  int32 base_delta = 8;
+  int32 streak_bonus = 9;
+  int32 cross_realm_bonus = 10;
+  bool protect_triggered = 11;
+  bool tier_promoted = 12;
+  int32 new_tier_id = 13;
+  int32 bracket_rank = 14;
+  int32 rounds = 15;
+  repeated LadderMatchMember allies = 16;
+  repeated LadderMatchMember opponents = 17;
+}

@@ -82,6 +82,10 @@ message BattleFinishedNtf {
   // 战斗类型，游戏服按爬塔、副本、首领等类型分发结算奖励，
   // 仅凭结算结果和单位状态无法确定业务类型
   BattleType battle_type = 6;
+  // 战斗经过总毫秒数
+  int64 elapsed_ms = 7;
+  // 本场战斗总行动次数（交锋录等展示用）
+  uint64 total_actions = 8;
 }
 
 // 游戏服已处理战斗结算结果的确认通知
@@ -129,4 +133,10 @@ message ClaimBattleGrantAck {
   string unit_id = 2;
   string grant_id = 3;
   ErrCode code = 4;
+}
+
+// 主动认输响应。
+message SurrenderBattleAck {
+  string battle_id = 1;
+  ErrCode code = 2;
 }

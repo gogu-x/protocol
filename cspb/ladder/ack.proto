@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_ladder";
+
+import "cspb/battle/struct.proto";
+import "cspb/common/error.proto";
+import "cspb/ladder/struct.proto";
+
+message GetLadderInfoAck {
+  ErrCode code = 1;
+  LadderPlayerSummary summary = 2;
+}
+
+message GetLadderRankAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int32 bracket_id = 3;
+  repeated LadderRankEntry entries = 4;
+  LadderRankEntry self_entry = 5;
+}
+
+message GetLadderHistoryAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  repeated LadderMatchRecord records = 3;
+}
+
+message ClaimLadderTierRewardAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int32 tier_id = 3;
+  repeated int32 claimed_tier_ids = 4;
+}
+
+message StartLadderMatchAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+  int64 search_started_unix = 3;
+}
+
+message CancelLadderMatchAck {
+  ErrCode code = 1;
+  LadderMode mode = 2;
+}
+
+// 匹配成功推送（携带双方全部参战者信息与 VS 倒计时，兼容 1v1 / 3v3 / 5v5）。
+message LadderMatchedNtf {
+  string match_id = 1;
+  string battle_id = 2;
+  LadderMode mode = 3;
+  int32 vs_countdown_sec = 4;
+  BattleTeam self_team = 5;
+  repeated LadderFighterInfo attackers = 6;
+  repeated LadderFighterInfo defenders = 7;
+}
+
+// 匹配超时、突破大境界、建战失败或关服导致的取消匹配推送。
+message LadderMatchCancelledNtf {
+  LadderMode mode = 1;
+  LadderCancelReason reason = 2;
+}
+
+// 单场天梯战斗经跨服结算完成后推送给参战双方的结算明细与最新个人摘要。
+message LadderSettledNtf {
+  LadderSettlementDetail settlement = 1;
+  LadderPlayerSummary summary = 2;
+}
