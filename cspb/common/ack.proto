@@ -28,3 +28,11 @@ message GetRoleCombatStatsAck {
   // 请求处理结果
   ErrCode code = 3;
 }
+
+// 切换角色外观响应
+message ChangeRoleAppearanceAck {
+  // 请求处理结果
+  ErrCode code = 1;
+  // 切换后生效的角色外观配置编号
+  int32 appearance_id = 2;
+}
