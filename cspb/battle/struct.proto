@@ -194,6 +194,8 @@ message Role {
   repeated BuffValue buffs = 8;
   // 游戏服从玩家存档读取的修炼境界，供战斗头像展示。
   int32 cultivation_realm_id = 10;
+  // 当前出战灵剑配置编号（对应 SpiritSwordCfg.id，0 表示默认初始灵剑）。
+  int32 spirit_sword_id = 12;
   reserved 9, 11;
   reserved "passive_ids", "passive_levels";
 }
@@ -305,6 +307,8 @@ message BattleUnitResult {
   bool counter_ready = 10;
   // 角色或怪物入场时的修炼境界编号，0 表示未提供。
   int32 cultivation_realm_id = 11;
+  // 角色出战灵剑配置编号（对应 SpiritSwordCfg.id），怪物或未提供时为 0。
+  int32 spirit_sword_id = 12;
 }
 
 // 玩法服确认的一次发放，同场同单位的发放编号唯一。

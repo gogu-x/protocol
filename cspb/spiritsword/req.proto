@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_spiritsword";
+
+// 查询角色灵剑系统数据
+message GetRoleSpiritSwordReq {
+  // 请求流水号
+  uint64 request_id = 1;
+}
+
+// 切换当前出战灵剑（同时只能佩戴 1 种，不可卸空）
+message EquipSpiritSwordReq {
+  // 目标灵剑配置编号
+  int32 sword_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}
+
+// 消耗剑魄解封未拥有灵剑
+message UnlockSpiritSwordReq {
+  // 目标灵剑配置编号
+  int32 sword_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}
+
+// 消耗淬剑石温养升级已拥有灵剑
+message UpgradeSpiritSwordReq {
+  // 目标灵剑配置编号
+  int32 sword_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}
+
+// 消耗对应剑魄铸魂升星已拥有灵剑
+message StarUpSpiritSwordReq {
+  // 目标灵剑配置编号
+  int32 sword_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}

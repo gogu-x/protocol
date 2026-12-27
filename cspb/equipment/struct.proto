@@ -8,8 +8,8 @@ import "cspb/common/struct.proto";
 enum EquipSlot {
   // 未指定
   EQUIP_SLOT_UNSPECIFIED = 0;
-  // 武器
-  EQUIP_SLOT_WEAPON = 1;
+  reserved 1;
+  reserved "EQUIP_SLOT_WEAPON";
   // 头部
   EQUIP_SLOT_HEAD = 2;
   // 身体

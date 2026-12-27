@@ -64,6 +64,18 @@ enum ErrCode {
   INSUFFICIENT_TALENT_POINTS = -4304;
   // 天赋分支无效
   INVALID_TALENT_BRANCH = -4305;
+  // 灵剑数据不可用
+  SPIRIT_SWORD_UNAVAILABLE = -4401;
+  // 灵剑配置无效
+  INVALID_SPIRIT_SWORD = -4402;
+  // 尚未解锁该灵剑
+  SPIRIT_SWORD_NOT_UNLOCKED = -4403;
+  // 该灵剑已解锁
+  SPIRIT_SWORD_ALREADY_UNLOCKED = -4404;
+  // 灵剑培养材料或剑魄不足
+  INSUFFICIENT_SWORD_MATERIAL = -4405;
+  // 已达到最高星级
+  MAX_STAR_REACHED = -4406;
   // 战斗服务不可用
   BATTLE_UNAVAILABLE = -5001;
   // 战斗请求超时

@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_spiritsword";
+
+import "cspb/common/struct.proto";
+
+// 单柄灵剑条目状态（包含已解锁与未解锁图鉴项）
+message SpiritSwordEntry {
+  // 灵剑配置编号，对应 SpiritSwordCfg.id
+  int32 sword_id = 1;
+  // 是否已解封拥有
+  bool unlocked = 2;
+  // 温养等级（未解封时为 1）
+  int32 level = 3;
+  // 铸魂星级（未解封时为 1）
+  int32 star = 4;
+  // 是否为当前出战佩戴灵剑
+  bool equipped = 5;
+  // 玩家当前持有的对应剑魄数量
+  int64 shard_count = 6;
+  // 该灵剑出战时提供的属性词条汇总（含基础温养属性与专属剑意千分比）
+  repeated BuffValue equipped_buffs = 7;
+  // 该灵剑解锁后提供的常驻图鉴属性词条
+  repeated BuffValue collect_buffs = 8;
+}
+
+// 角色灵剑系统完整数据
+message RoleSpiritSwordData {
+  // 当前出战灵剑配置编号（对应 SpiritSwordCfg.id）
+  int32 equipped_sword_id = 1;
+  // 玩家当前持有的温养材料（淬剑石）余额
+  int64 upgrade_material_count = 2;
+  // 已解封灵剑数量
+  int32 unlocked_count = 3;
+  // 已解封灵剑累计星级
+  int32 total_stars = 4;
+  // 全量灵剑图鉴与养成列表
+  repeated SpiritSwordEntry swords = 5;
+  // 灵剑系统当前提供的总属性词条（出战灵剑 + 全部图鉴 + 共鸣里程碑）
+  repeated BuffValue total_buffs = 6;
+  // 仅由图鉴收集与里程碑提供的常驻属性词条
+  repeated BuffValue collection_buffs = 7;
+  // 当前已激活的剑匣共鸣里程碑 ID 列表
+  repeated int32 active_resonance_ids = 8;
+}

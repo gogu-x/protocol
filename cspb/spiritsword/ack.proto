@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_spiritsword";
+
+import "cspb/common/error.proto";
+import "cspb/spiritsword/struct.proto";
+
+// 查询角色灵剑系统响应
+message GetRoleSpiritSwordAck {
+  // 角色灵剑数据
+  RoleSpiritSwordData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 切换出战灵剑响应
+message EquipSpiritSwordAck {
+  // 最新角色灵剑数据
+  RoleSpiritSwordData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 解封灵剑响应
+message UnlockSpiritSwordAck {
+  // 最新角色灵剑数据
+  RoleSpiritSwordData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 温养升级灵剑响应
+message UpgradeSpiritSwordAck {
+  // 最新角色灵剑数据
+  RoleSpiritSwordData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 铸魂升星灵剑响应
+message StarUpSpiritSwordAck {
+  // 最新角色灵剑数据
+  RoleSpiritSwordData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}

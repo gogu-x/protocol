@@ -40,6 +40,8 @@ message RoleCombatStatsData {
   int64 speed = 5;
   // 当前生效的角色外观配置编号（对应 CharacterAppearanceCfg.id）
   int32 appearance_id = 6;
+  // 当前出战灵剑配置编号（对应 SpiritSwordCfg.id，0 表示默认初始灵剑）
+  int32 spirit_sword_id = 7;
 }
 
 // 公共请求头
