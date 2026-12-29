@@ -76,6 +76,14 @@ enum ErrCode {
   INSUFFICIENT_SWORD_MATERIAL = -4405;
   // 已达到最高星级
   MAX_STAR_REACHED = -4406;
+  // 炼丹服务或配置不可用
+  ALCHEMY_UNAVAILABLE = -4501;
+  // 无效的炼丹材料
+  INVALID_ALCHEMY_MATERIAL = -4502;
+  // 炼丹材料不足
+  INSUFFICIENT_ALCHEMY_MATERIAL = -4503;
+  // 炼丹数量无效
+  INVALID_ALCHEMY_QUANTITY = -4504;
   // 战斗服务不可用
   BATTLE_UNAVAILABLE = -5001;
   // 战斗请求超时

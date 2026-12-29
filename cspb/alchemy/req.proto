@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_alchemy";
+
+// 查询玩家炼丹系统状态
+message GetAlchemyInfoReq {
+  // 请求流水号
+  uint64 request_id = 1;
+}
+
+// 按投入材料进行炼丹（服务端根据材料配置决定产出丹药与消耗）
+message CraftAlchemyPillReq {
+  // 投入的炼丹材料道具ID（对应 AlchemyPillCfg.material_item_id）
+  int32 material_item_id = 1;
+  // 炼制数量（>= 1）
+  int32 count = 2;
+  // 请求流水号
+  uint64 request_id = 3;
+}

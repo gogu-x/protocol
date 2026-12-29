@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_alchemy";
+
+// 单个品阶的炼制产出统计（grade 对应 0=劣品..5=仙品）
+message AlchemyGradeCount {
+  // 丹药品阶索引（0..5）
+  int32 grade = 1;
+  // 本次该品阶产出枚数
+  int32 count = 2;
+}
+
+// 玩家炼丹系统持久状态
+message AlchemyData {
+  // 当前极仙保底累计进度
+  int32 pity_progress = 1;
+  // 当前保底上限（读取自配置）
+  int32 pity_max = 2;
+}
+
+// 单次炼丹结果摘要
+message AlchemyCraftResult {
+  // 本次产出的丹药道具ID（对应 AlchemyPillCfg.id / ItemCfg.id）
+  int32 pill_id = 1;
+  // 本次消耗的材料道具ID（对应 AlchemyPillCfg.material_item_id）
+  int32 material_item_id = 2;
+  // 本次总成丹数量
+  int32 total_crafted = 3;
+  // 炼制前保底进度
+  int32 pity_before = 4;
+  // 炼制后保底进度
+  int32 pity_after = 5;
+  // 本次触发极仙保底次数
+  int32 pity_triggered_count = 6;
+  // 按品阶汇总的产出数量
+  repeated AlchemyGradeCount grade_counts = 7;
+}

@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_alchemy";
+
+import "cspb/common/error.proto";
+import "cspb/alchemy/struct.proto";
+
+// 查询炼丹系统状态响应
+message GetAlchemyInfoAck {
+  // 最新炼丹状态
+  AlchemyData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 炼丹响应
+message CraftAlchemyPillAck {
+  // 最新炼丹状态
+  AlchemyData data = 1;
+  // 本次炼丹结果摘要
+  AlchemyCraftResult result = 2;
+  // 请求流水号
+  uint64 request_id = 3;
+  // 请求处理结果
+  ErrCode code = 4;
+}
