@@ -84,6 +84,16 @@ enum ErrCode {
   INSUFFICIENT_ALCHEMY_MATERIAL = -4503;
   // 炼丹数量无效
   INVALID_ALCHEMY_QUANTITY = -4504;
+  // 法宝数据不可用
+  FABAO_UNAVAILABLE = -4601;
+  // 法宝配置无效
+  INVALID_FABAO = -4602;
+  // 尚未解封该法宝
+  FABAO_NOT_UNLOCKED = -4603;
+  // 该法宝已解封
+  FABAO_ALREADY_UNLOCKED = -4604;
+  // 法宝祭炼材料或宝魄不足
+  INSUFFICIENT_FABAO_MATERIAL = -4605;
   // 战斗服务不可用
   BATTLE_UNAVAILABLE = -5001;
   // 战斗请求超时

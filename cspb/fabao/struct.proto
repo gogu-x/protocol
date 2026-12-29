@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_fabao";
+
+import "cspb/common/struct.proto";
+
+// 单件法宝条目状态（所有已解封法宝均自动生效并带入战场，无需佩戴）
+message FabaoEntry {
+  // 法宝配置编号，对应 FabaoCfg.id
+  int32 fabao_id = 1;
+  // 是否已解封拥有
+  bool unlocked = 2;
+  // 祭炼等级（未解封时为 1）
+  int32 level = 3;
+  // 星等（1~5，未解封时为 1）
+  int32 star = 4;
+  // 玩家当前持有的对应本命宝魄数量
+  int64 shard_count = 5;
+  // 当前星等对应的战斗主动技能档位编号
+  int32 active_skill_config_id = 6;
+  // 当前开局初始冷却毫秒
+  int32 initial_cooldown_ms = 7;
+  // 当前独立冷却毫秒
+  int32 cooldown_ms = 8;
+  // 该法宝祭炼与星等提供的基础属性词条
+  repeated BuffValue base_buffs = 9;
+  // 该法宝解锁后提供的常驻图鉴收集属性词条
+  repeated BuffValue collect_buffs = 10;
+}
+
+// 角色法宝系统完整数据
+message RoleFabaoData {
+  // 玩家当前持有的祭炼材料（玄灵砂）余额
+  int64 upgrade_material_count = 1;
+  // 已解封法宝数量（全部自动入战）
+  int32 unlocked_count = 2;
+  // 已解封法宝累计星等
+  int32 total_stars = 3;
+  // 全量法宝列表与养成状态
+  repeated FabaoEntry fabaos = 4;
+  // 法宝系统当前提供的总属性词条（全部已解封法宝基础属性 + 图鉴属性 + 万宝共鸣）
+  repeated BuffValue total_buffs = 5;
+  // 图鉴收集与共鸣提供的属性词条
+  repeated BuffValue collection_buffs = 6;
+  // 当前已激活的万宝共鸣阶位 ID 列表
+  repeated int32 active_resonance_ids = 7;
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_fabao";
+
+// 查询角色法宝系统数据
+message GetRoleFabaoReq {
+  // 请求流水号
+  uint64 request_id = 1;
+}
+
+// 消耗本命宝魄解封未拥有法宝
+message UnlockFabaoReq {
+  // 目标法宝配置编号
+  int32 fabao_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}
+
+// 消耗玄灵砂祭炼升级已解封法宝
+message UpgradeFabaoReq {
+  // 目标法宝配置编号
+  int32 fabao_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}
+
+// 消耗对应本命宝魄突破升星已解封法宝
+message StarUpFabaoReq {
+  // 目标法宝配置编号
+  int32 fabao_id = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+}

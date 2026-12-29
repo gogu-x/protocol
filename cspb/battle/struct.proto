@@ -174,6 +174,24 @@ message RoleEquip {
   int32 refine_level = 4;
 }
 
+// 角色携带的已解封法宝战斗快照（所有已解封法宝均自动带入战场）
+message RoleFabao {
+  // 法宝配置编号，对应 FabaoCfg.id
+  int32 fabao_id = 1;
+  // 祭炼等级
+  int32 level = 2;
+  // 突破星等
+  int32 star = 3;
+  // 对应当前星等的战斗主动技能档位编号（BattleSkillCfg.id）
+  int32 skill_config_id = 4;
+  // 法宝资源表道具编号（ItemCfg.id）
+  int32 item_config_id = 5;
+  // 法宝展示名称
+  string name = 6;
+  // 法宝图标标识（FabaoIconsAtlas 切片名）
+  string icon_key = 7;
+}
+
 // 由游戏服组装的完整角色战斗快照
 message Role {
   // 角色实例编号
@@ -196,6 +214,8 @@ message Role {
   int32 cultivation_realm_id = 10;
   // 当前出战灵剑配置编号（对应 SpiritSwordCfg.id，0 表示默认初始灵剑）。
   int32 spirit_sword_id = 12;
+  // 所有已解封自动带入战场的法宝主动神通列表
+  repeated RoleFabao fabaos = 13;
   reserved 9, 11;
   reserved "passive_ids", "passive_levels";
 }
