@@ -39,6 +39,7 @@ message CrossJoinRoomReq {
 message CrossJoinRoomAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
+  repeated RoomChatMessage chat_history = 3;
 }
 
 message CrossLeaveRoomReq {
@@ -91,6 +92,19 @@ message CrossGetRoomReq {
 message CrossGetRoomAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
+  repeated RoomChatMessage chat_history = 3;
+}
+
+message CrossSendRoomChatReq {
+  string room_id = 1;
+  CrossPlayerEndpoint operator = 2;
+  string content = 3;
+}
+
+message CrossSendRoomChatAck {
+  ErrCode code = 1;
+  string room_id = 2;
+  RoomChatMessage chat = 3;
 }
 
 // ---------------- 多人秘境玩法跨服内部 RPC ----------------
@@ -115,6 +129,7 @@ message CrossJoinMultiRealmByCodeReq {
 message CrossJoinMultiRealmByCodeAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
+  repeated RoomChatMessage chat_history = 3;
 }
 
 message CrossListMultiRealmRoomsReq {

@@ -47,3 +47,21 @@ message RoomSnapshot {
   // 是否在同关卡公开队伍列表中展示招募
   bool public_recruit = 9;
 }
+
+// 房间内单条聊天消息
+message RoomChatMessage {
+  // 房间内单调递增消息序号，用于去重与排序
+  uint64 seq = 1;
+  // 发言玩家 UID
+  uint64 sender_uid = 2;
+  // 发言玩家归属区服编号
+  uint32 sender_origin_server_id = 3;
+  // 发言玩家显示名称
+  string sender_name = 4;
+  // 发言玩家当前境界编号
+  int32 sender_realm_id = 5;
+  // 聊天正文内容
+  string content = 6;
+  // 服务端记录的发送时间（Unix 毫秒）
+  int64 sent_unix_ms = 7;
+}

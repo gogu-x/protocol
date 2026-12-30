@@ -28,3 +28,9 @@ message SetRoomRecruitReq {
   string room_id = 1;
   bool public_recruit = 2;
 }
+
+// 向当前所在房间发送一条聊天消息（仅房内成员可见）
+message SendRoomChatReq {
+  string room_id = 1;
+  string content = 2;
+}

@@ -23,6 +23,7 @@ message StartRoomAck {
 message GetRoomAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
+  repeated RoomChatMessage chat_history = 3;
 }
 
 message SetRoomRecruitAck {
@@ -30,7 +31,19 @@ message SetRoomRecruitAck {
   RoomSnapshot room = 2;
 }
 
+message SendRoomChatAck {
+  ErrCode code = 1;
+  string room_id = 2;
+  RoomChatMessage chat = 3;
+}
+
 // 房间成员、队长或阶段变化时向房内成员推送的状态同步通知
 message RoomNtf {
   RoomSnapshot room = 1;
+}
+
+// 房间成员发送聊天后向房内全体成员推送的聊天通知
+message RoomChatNtf {
+  string room_id = 1;
+  RoomChatMessage chat = 2;
 }
