@@ -2,12 +2,74 @@ syntax = "proto3";
 
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_chat";
 
+import "cspb/chat/struct.proto";
 import "cspb/common/error.proto";
 
-// 聊天发送响应
-message ChatAck {
-  // 请求处理结果
-  ErrCode errCode = 1;
-  // 聊天状态码
-  int32 state = 2;
+// 发送聊天消息响应
+message SendChatAck {
+  ErrCode code = 1;
+  // 成功时返回服务端权威定序后的完整消息
+  ChatMessage chat_message = 2;
+  // 处于冷却或禁言时返回剩余秒数（便于客户端倒计时提示）
+  int64 retry_after_sec = 3;
+}
+
+// 拉取历史消息响应
+message GetChatHistoryAck {
+  ErrCode code = 1;
+  ChatChannel channel = 2;
+  uint64 target_id = 3;
+  // 按 seq 升序排列的消息列表
+  repeated ChatMessage messages = 4;
+  // 是否还有更早的历史消息可继续翻页
+  bool has_more = 5;
+  // 该频道当前最新 seq
+  uint64 latest_seq = 6;
+}
+
+// 私信会话列表响应
+message GetPrivateConversationsAck {
+  ErrCode code = 1;
+  repeated PrivateConversation conversations = 2;
+  // 所有私信会话的未读总数
+  uint32 total_unread = 3;
+}
+
+// 标记已读响应
+message MarkChatReadAck {
+  ErrCode code = 1;
+  ChatChannel channel = 2;
+  uint64 target_id = 3;
+  uint64 read_seq = 4;
+}
+
+// 黑名单列表响应
+message GetBlacklistAck {
+  ErrCode code = 1;
+  repeated BlacklistEntry entries = 2;
+}
+
+// 添加或移除黑名单响应
+message SetBlacklistAck {
+  ErrCode code = 1;
+  uint64 target_uid = 2;
+  bool blocked = 3;
+}
+
+// 实时聊天消息推送（单条与高峰合批统一使用该通知）
+message ChatMessageBatchNtf {
+  repeated ChatMessage messages = 1;
+}
+
+// 消息撤回通知（GM 删除或撤回违规消息）
+message ChatRecallNtf {
+  ChatChannel channel = 1;
+  uint64 target_id = 2;
+  string msg_id = 3;
+  uint64 seq = 4;
+}
+
+// 禁言状态变更通知
+message ChatMuteNtf {
+  ChatMuteInfo mute = 1;
 }

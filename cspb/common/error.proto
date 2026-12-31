@@ -154,4 +154,34 @@ enum ErrCode {
   LADDER_SEASON_SETTLING = -8107;
   // 无效的天梯请求或模式参数
   INVALID_LADDER_REQUEST = -8108;
+  // 聊天服务不可用
+  CHAT_UNAVAILABLE = -9001;
+  // 聊天请求超时
+  CHAT_TIMEOUT = -9002;
+  // 聊天内容为空、过长或格式无效
+  CHAT_CONTENT_INVALID = -9003;
+  // 聊天内容命中违禁敏感词
+  CHAT_SENSITIVE_WORD = -9004;
+  // 玩家已被禁言
+  CHAT_MUTED = -9005;
+  // 发言过于频繁（冷却中或触发频控）
+  CHAT_COOLDOWN = -9006;
+  // 未满足该频道发言等级或境界条件
+  CHAT_LEVEL_LIMIT = -9007;
+  // 频道未开启或当前不可用
+  CHAT_CHANNEL_DISABLED = -9008;
+  // 已被对方拉黑，无法发送私信
+  CHAT_BLOCKED_BY_TARGET = -9009;
+  // 已将对方加入黑名单，需先解除拉黑才能发送私信
+  CHAT_TARGET_BLOCKED = -9010;
+  // 无效的私信目标（如给自己发私信或目标无效）
+  CHAT_INVALID_TARGET = -9011;
+  // 发言所需道具或资源不足
+  CHAT_COST_INSUFFICIENT = -9012;
+  // 黑名单人数已达上限
+  CHAT_BLACKLIST_FULL = -9013;
+  // 重复刷屏消息被拦截
+  CHAT_DUPLICATE_SPAM = -9014;
+  // 聊天分片归属已变更（内部重定向使用）
+  CHAT_SHARD_REDIRECT = -9015;
 }

@@ -1,0 +1,244 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/sspb";
+
+import "cspb/chat/ack.proto";
+import "cspb/chat/struct.proto";
+import "cspb/common/error.proto";
+
+// ---------------- 公共路由与重定向结构 ----------------
+
+// Chat 服务节点寻址信息（用于分片重定向或节点路由）
+message ChatNodeRef {
+  int32 server_id = 1;
+  int32 node_id = 2;
+}
+
+// ---------------- Game -> Chat RPC ----------------
+
+// Game 向目标分片 Chat 服务转发玩家发言请求
+message ChatSendReq {
+  uint32 shard_id = 1;
+  ChatChannel channel = 2;
+  string channel_key = 3;
+  uint64 target_id = 4;
+  uint32 zone_id = 5;
+  uint32 logical_server_id = 6;
+  ChatMsgType msg_type = 7;
+  ChatSender sender = 8;
+  string content = 9;
+  bytes extra = 10;
+  string client_msg_id = 11;
+  // 发起方所在 Game 节点（用于影子禁言单播回显与私信多端同步）
+  int32 source_server_id = 12;
+  int32 source_node_id = 13;
+}
+
+// Chat 服务返回发言结果
+message ChatSendAck {
+  ErrCode code = 1;
+  ChatMessage message = 2;
+  int64 retry_after_sec = 3;
+  // code == CHAT_SHARD_REDIRECT 时附带当前分片最新 Owner
+  ChatNodeRef redirect = 4;
+}
+
+// Game 向目标分片 Chat 服务请求频道或私信历史
+message ChatHistoryReq {
+  uint32 shard_id = 1;
+  ChatChannel channel = 2;
+  string channel_key = 3;
+  uint64 requester_uid = 4;
+  uint64 target_id = 5;
+  uint64 after_seq = 6;
+  uint64 before_seq = 7;
+  uint32 limit = 8;
+}
+
+message ChatHistoryAck {
+  ErrCode code = 1;
+  ChatChannel channel = 2;
+  uint64 target_id = 3;
+  repeated ChatMessage messages = 4;
+  bool has_more = 5;
+  uint64 latest_seq = 6;
+  ChatNodeRef redirect = 7;
+}
+
+// Game 向用户归属分片请求私信会话列表
+message ChatConversationsReq {
+  uint32 shard_id = 1;
+  uint64 uid = 2;
+  uint32 limit = 3;
+}
+
+message ChatConversationsAck {
+  ErrCode code = 1;
+  repeated PrivateConversation conversations = 2;
+  uint32 total_unread = 3;
+  ChatNodeRef redirect = 4;
+}
+
+// Game 向用户归属分片上报已读游标
+message ChatMarkReadReq {
+  uint32 shard_id = 1;
+  uint64 uid = 2;
+  ChatChannel channel = 3;
+  uint64 target_id = 4;
+  uint64 read_seq = 5;
+}
+
+message ChatMarkReadAck {
+  ErrCode code = 1;
+  ChatChannel channel = 2;
+  uint64 target_id = 3;
+  uint64 read_seq = 4;
+  ChatNodeRef redirect = 5;
+}
+
+// Game 向用户归属分片查询黑名单
+message ChatGetBlacklistReq {
+  uint32 shard_id = 1;
+  uint64 uid = 2;
+}
+
+message ChatGetBlacklistAck {
+  ErrCode code = 1;
+  repeated BlacklistEntry entries = 2;
+  ChatNodeRef redirect = 3;
+}
+
+// Game 向用户归属分片设置或解除黑名单（同步镜像用于双向私信拦截）
+message ChatSetBlacklistReq {
+  uint32 shard_id = 1;
+  uint64 uid = 2;
+  uint64 target_uid = 3;
+  bool block = 4;
+  ChatSender operator_profile = 5;
+}
+
+message ChatSetBlacklistAck {
+  ErrCode code = 1;
+  uint64 target_uid = 2;
+  bool blocked = 3;
+  ChatNodeRef redirect = 4;
+}
+
+// ---------------- Chat -> Chat 跨分片内部协同 ----------------
+
+// 私信写入后跨分片异步更新单方玩家的收件箱与未读游标
+message ChatInboxUpdateNtf {
+  uint32 shard_id = 1;
+  uint64 owner_uid = 2;
+  uint64 peer_uid = 3;
+  ChatSender peer_profile = 4;
+  ChatMessage message = 5;
+  // 发送方自己发出的消息自动推进已读游标，接收方保留旧游标以累计未读
+  bool auto_read = 6;
+}
+
+// 双向黑名单检查内部请求（私信会话分片校验收件人或发件人是否已拉黑对方）
+message ChatBlockCheckReq {
+  uint32 shard_id = 1;
+  uint64 owner_uid = 2;
+  uint64 target_uid = 3;
+}
+
+message ChatBlockCheckAck {
+  ErrCode code = 1;
+  bool blocked = 2;
+  ChatNodeRef redirect = 3;
+}
+
+// ---------------- Chat -> Game 下行广播与定向推送 ----------------
+
+// NATS 广播通道载体（世界/战区跨服/全服/宗门/系统共用）
+message ChatBroadcastNtf {
+  ChatChannel channel = 1;
+  // 宗门频道携带 guild_id，供 Game 本地按宗门在线索引精确扇出
+  uint64 guild_id = 2;
+  // 预编码的客户端通知消息列表（支持合批）
+  repeated ChatMessage messages = 3;
+  // 可选撤回通知（与 messages 互斥）
+  ChatRecallNtf recall = 4;
+}
+
+// Chat 通过 natsrpc.Cast 向指定 Game 节点定点投递给少量玩家（私信、影子禁言回显、禁言通知）
+message ChatDirectPushNtf {
+  repeated uint64 uids = 1;
+  // 序列化后的客户端 protobuf 通知（ChatMessageBatchNtf / ChatMuteNtf / ChatRecallNtf）
+  bytes client_msg = 2;
+}
+
+// ---------------- Presence 与集群控制面 NATS 广播事件 ----------------
+
+// Game 向全部 Chat 节点广播的玩家在线态与名片变更事件
+message ChatPresenceEventNtf {
+  uint64 uid = 1;
+  bool online = 2;
+  int32 server_id = 3;
+  int32 node_id = 4;
+  uint32 zone_id = 5;
+  uint32 logical_server_id = 6;
+  uint64 guild_id = 7;
+  ChatSender profile = 8;
+  // 当 reset_node 为 true 时，表示该 Game 节点重启或冷同步全量在线列表，先清理旧记录再批量应用 snapshots
+  bool reset_node = 9;
+  repeated ChatPresenceSnapshot snapshots = 10;
+}
+
+// 单名玩家在线快照（用于新 Chat 节点冷启动全量同步）
+message ChatPresenceSnapshot {
+  uint64 uid = 1;
+  uint64 guild_id = 2;
+  ChatSender profile = 3;
+}
+
+// 新启动的 Chat 节点向全部 Game 节点请求同步在线玩家快照
+message ChatPresenceSyncReqNtf {
+  int32 chat_server_id = 1;
+  int32 chat_node_id = 2;
+}
+
+// 多开 Chat 节点间的控制面同步事件（禁言、敏感词热更、双向黑名单镜像同步）
+message ChatControlEventNtf {
+  // 1=更新禁言，2=解除禁言，3=热更敏感词表，4=更新玩家黑名单镜像
+  int32 event_type = 1;
+  uint64 uid = 2;
+  bool all_channels = 3;
+  repeated ChatChannel channels = 4;
+  bool shadow = 5;
+  int64 expire_unix_ms = 6;
+  string reason = 7;
+  // event_type == 3 时携带全量最新敏感词列表（词:动作，动作1替换/2拦截）
+  repeated string sensitive_words = 8;
+  // event_type == 4 时携带该玩家最新黑名单目标集合（供任意分片 O(1) 校验双向拉黑）
+  repeated uint64 blocked_uids = 9;
+}
+
+// GM 或服务端发起的聊天管理指令（禁言/撤回/系统公告）
+message ChatManageReq {
+  // 1=禁言，2=解除禁言，3=撤回消息，4=系统公告
+  int32 action = 1;
+  uint64 target_uid = 2;
+  ChatChannel channel = 3;
+  string channel_key = 4;
+  uint64 target_id = 5;
+  uint32 zone_id = 6;
+  uint32 logical_server_id = 7;
+  bool all_channels = 8;
+  repeated ChatChannel mute_channels = 9;
+  bool shadow = 10;
+  int64 expire_unix_ms = 11;
+  string reason = 12;
+  string msg_id = 13;
+  uint64 seq = 14;
+  string content = 15;
+  bytes extra = 16;
+  string operator = 17;
+}
+
+message ChatManageAck {
+  ErrCode code = 1;
+  string detail = 2;
+}

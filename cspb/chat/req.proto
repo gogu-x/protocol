@@ -2,10 +2,61 @@ syntax = "proto3";
 
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_chat";
 
-// 聊天请求
-message ChatReq {
-  // 聊天类型
-  int32 type = 1;
-  // 聊天内容
-  string content = 2;
+import "cspb/chat/struct.proto";
+
+// 发送聊天消息请求
+message SendChatReq {
+  // 目标频道（WORLD / CROSS / GLOBAL / GUILD / PRIVATE）
+  ChatChannel channel = 1;
+  // 私信时填写接收方 UID；其余公频忽略由服务端根据归属自动确定
+  uint64 target_uid = 2;
+  // 消息类型（缺省视为 TEXT）
+  ChatMsgType msg_type = 3;
+  // 聊天正文
+  string content = 4;
+  // 富媒体扩展载荷（可选）
+  bytes extra = 5;
+  // 客户端幂等消息编号（防弱网重试重复发送）
+  string client_msg_id = 6;
+}
+
+// 拉取频道或私信历史消息请求（支持断线增量补齐与上滑分页）
+message GetChatHistoryReq {
+  // 目标频道
+  ChatChannel channel = 1;
+  // 私信时填写对方 UID；其余频道由服务端自动定位
+  uint64 target_uid = 2;
+  // 增量拉取：返回 seq > after_seq 的新消息（重连补齐）
+  uint64 after_seq = 3;
+  // 向前翻页：返回 seq < before_seq 的更早消息（after_seq 为 0 时生效）
+  uint64 before_seq = 4;
+  // 拉取条数上限（服务端限制最大单次 100）
+  uint32 limit = 5;
+}
+
+// 获取私信会话列表与离线未读摘要请求
+message GetPrivateConversationsReq {
+  // 返回会话上限（默认 50，最大 100）
+  uint32 limit = 1;
+}
+
+// 标记频道或私信会话已读请求
+message MarkChatReadReq {
+  // 目标频道
+  ChatChannel channel = 1;
+  // 私信时填写对方 UID；公频填 0
+  uint64 target_uid = 2;
+  // 已读到的最大消息序号
+  uint64 read_seq = 3;
+}
+
+// 获取当前玩家黑名单列表请求
+message GetBlacklistReq {}
+
+// 添加或移除黑名单请求（双向生效：拉黑后双方均无法互相私信）
+message SetBlacklistReq {
+  // 目标玩家 UID
+  uint64 target_uid = 1;
+  // true 表示拉黑，false 表示解除拉黑
+  bool block = 2;
 }

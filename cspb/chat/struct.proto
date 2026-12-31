@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_chat";
+
+// 聊天频道类型
+enum ChatChannel {
+  CHAT_CHANNEL_UNSPECIFIED = 0;
+  // 世界频道（本服/逻辑服内可见）
+  CHAT_CHANNEL_WORLD = 1;
+  // 跨服频道（按战区分组互通）
+  CHAT_CHANNEL_CROSS = 2;
+  // 全服频道（所有区服全互通）
+  CHAT_CHANNEL_GLOBAL = 3;
+  // 宗门频道（仅所属宗门成员可见）
+  CHAT_CHANNEL_GUILD = 4;
+  // 个人私信（一对一，支持全服任意玩家）
+  CHAT_CHANNEL_PRIVATE = 5;
+  // 系统公告/跑马灯（仅服务端或 GM 下发）
+  CHAT_CHANNEL_SYSTEM = 6;
+}
+
+// 聊天消息内容类型
+enum ChatMsgType {
+  CHAT_MSG_TYPE_UNSPECIFIED = 0;
+  // 普通文本
+  CHAT_MSG_TYPE_TEXT = 1;
+  // 表情或快捷短语
+  CHAT_MSG_TYPE_EMOJI = 2;
+  // 系统提示（如宗门迎新、全服大事播报）
+  CHAT_MSG_TYPE_SYSTEM_NOTICE = 3;
+  // 组队招募卡片（如多人秘境房间邀请）
+  CHAT_MSG_TYPE_CARD_RECRUIT = 4;
+  // 物品/装备/法宝/战报展示卡片
+  CHAT_MSG_TYPE_CARD_SHARE = 5;
+}
+
+// 发言人公开快照（全部由服务端权威填充）
+message ChatSender {
+  uint64 uid = 1;
+  uint32 origin_server_id = 2;
+  string name = 3;
+  uint32 level = 4;
+  int32 realm_id = 5;
+  uint64 guild_id = 6;
+  string guild_name = 7;
+  uint32 avatar_id = 8;
+}
+
+// 单条聊天消息
+message ChatMessage {
+  // 全局唯一消息 ID
+  string msg_id = 1;
+  // 所属频道类型
+  ChatChannel channel = 2;
+  // 频道目标 ID：私信为对方 UID，宗门为 guild_id，跨服为 zone_id，世界为 logical_server_id，全服为 0
+  uint64 target_id = 3;
+  // 频道或会话内单调递增序号（用于排序、去重、断线增量补拉与已读游标）
+  uint64 seq = 4;
+  // 消息内容类型
+  ChatMsgType msg_type = 5;
+  // 发言人快照
+  ChatSender sender = 6;
+  // 消息正文（已规整与敏感词处理）
+  string content = 7;
+  // 富媒体扩展载荷（如招募房间 JSON、装备展示快照等）
+  bytes extra = 8;
+  // 服务端记录发送时间（Unix 毫秒）
+  int64 sent_unix_ms = 9;
+  // 是否已被撤回
+  bool recalled = 10;
+  // 客户端幂等请求编号（回显给发送方用于本地状态回填）
+  string client_msg_id = 11;
+}
+
+// 私信会话摘要（用于私信列表与离线未读红点）
+message PrivateConversation {
+  // 对方玩家 UID
+  uint64 peer_uid = 1;
+  // 对方最近已知快照
+  ChatSender peer = 2;
+  // 会话内最新一条消息序号
+  uint64 last_seq = 3;
+  // 当前玩家在该会话的已读序号
+  uint64 read_seq = 4;
+  // 未读消息数（由服务端按 last_seq - read_seq 计算）
+  uint32 unread_count = 5;
+  // 最新一条消息预览
+  ChatMessage last_message = 6;
+  // 最近活跃时间（Unix 毫秒）
+  int64 updated_unix_ms = 7;
+}
+
+// 黑名单条目
+message BlacklistEntry {
+  uint64 uid = 1;
+  ChatSender profile = 2;
+  int64 blocked_unix_ms = 3;
+}
+
+// 玩家当前禁言状态快照
+message ChatMuteInfo {
+  // 是否全频道禁言
+  bool all_channels = 1;
+  // 指定被禁言的频道列表（all_channels 为 false 时生效）
+  repeated ChatChannel channels = 2;
+  // 禁言截止时间（Unix 毫秒，0 表示未禁言）
+  int64 expire_unix_ms = 3;
+  // 禁言原因展示文本
+  string reason = 4;
+}
