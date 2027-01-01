@@ -3,6 +3,7 @@ syntax = "proto3";
 option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_multirealm";
 
 import "cspb/common/error.proto";
+import "cspb/common/struct.proto";
 import "cspb/multirealm/struct.proto";
 import "cspb/room/struct.proto";
 
@@ -34,9 +35,17 @@ message ClaimMultiRealmChestAck {
   int32 reward_id = 4;
   int64 reward_count = 5;
   MultiRealmState state = 6;
+  // 本次随机爆出的完整奖励列表（多槽复合掉落）
+  repeated RewardItem rewards = 7;
+  // 开启的宝箱品阶
+  MultiRealmChestTier chest_tier = 8;
+  // 本次宝箱专属规则/高光标签
+  string loot_tag = 9;
+  // 是否触发机缘暴击（额外或翻倍惊喜掉落）
+  bool crit_triggered = 10;
 }
 
-// 多人秘境开局（含单人自动开局）或点位迷雾状态推进时向房内成员推送的通知
+// 多人秘境开局（含单人自动开局）或点位迷雾、个人宝箱状态推进时向对应成员推送的通知
 message MultiRealmStateNtf {
   MultiRealmState state = 1;
 }
@@ -52,4 +61,19 @@ message MultiRealmBattleSettledNtf {
   int32 reward_id = 7;
   int64 reward_count = 8;
   string point_name = 9;
+  // 本次击杀是否为该玩家爆出了个人专属宝箱
+  bool chest_spawned = 10;
+  MultiRealmChestTier chest_tier = 11;
+  string chest_loot_tag = 12;
+  int32 chest_point_id = 13;
+}
+
+// 玩家离开或房间超时关闭时，自动结算未开启个人宝箱（或退还准备期入场消耗）的通知
+message MultiRealmAutoClaimedNtf {
+  string room_id = 1;
+  int32 chest_count = 2;
+  repeated RewardItem rewards = 3;
+  bool ticket_refunded = 4;
+  // 准备期退还的入场消耗明细（与 RealmMapCfg.multi_entry_costs 的 TypIDVal 结构一致）
+  repeated TypIDVal refunded_costs = 5;
 }

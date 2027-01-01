@@ -138,6 +138,8 @@ enum ErrCode {
   INVALID_CROSS_REQUEST = -8006;
   // 玩家已在房间内
   ALREADY_IN_CROSS_ROOM = -8007;
+  // 多人秘境令不足
+  INSUFFICIENT_MULTI_REALM_TICKET = -8008;
   // 天梯赛尚未解锁
   LADDER_LOCKED = -8101;
   // 已在天梯匹配队列中

@@ -4,6 +4,7 @@ option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_battle";
 
 import "cspb/battle/struct.proto";
 import "cspb/common/error.proto";
+import "cspb/common/struct.proto";
 
 // 世界地图仅显示解锁情况和击杀数量，不透露任何迷雾内的点。
 message RealmEntryProgress {
@@ -11,6 +12,8 @@ message RealmEntryProgress {
   bool unlocked = 2;
   int32 cleared_monsters = 3;
   int32 total_monsters = 4;
+  // 多人秘境每次进入消耗列表（空数组表示免费进入；Typ=item, Id=ItemCfg.id, Val=数量）。
+  repeated TypIDVal multi_entry_costs = 5;
 }
 
 // 进入地图、领取秘藏和获胜结算后均返回当前入口的完整可见状态。
@@ -28,6 +31,8 @@ message RealmMapAck {
   int32 reveal_radius = 10;
   // 仅查询世界地图概览时填写，realm_id 留空。
   repeated RealmEntryProgress entries = 11;
+  // 仅本次击败怪物结算时填写：包含该点位固定奖励以及本次随机触发的额外掉落（如多人秘境令）。
+  repeated RewardItem settled_rewards = 12;
 }
 
 // 战斗创建响应，战斗编号可能需要等待创建通知才能确定

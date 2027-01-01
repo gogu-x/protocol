@@ -4,6 +4,7 @@ option go_package = "github.com/gogu-x/gogs/pb/sspb";
 
 import "cspb/battle/struct.proto";
 import "cspb/common/error.proto";
+import "cspb/common/struct.proto";
 import "cspb/ladder/struct.proto";
 import "cspb/multirealm/struct.proto";
 import "cspb/room/struct.proto";
@@ -21,11 +22,26 @@ message CrossPushBatchNtf {
   bytes msg = 2;
 }
 
+// 玩家个人掉落画像（供多人秘境 Smart Loot 权重偏置与个人保底计算）
+message CrossPlayerLootProfile {
+  int32 cultivation_realm_id = 1;
+  int32 spirit_sword_id = 2;
+  repeated int32 unlocked_fabao_ids = 3;
+  int32 weakest_equip_slot = 4;
+  repeated int32 owned_soul_jade_ids = 5;
+  repeated int32 equipped_soul_jade_ids = 6;
+  int32 miss_spawn_count = 7;
+  int32 miss_gold_count = 8;
+}
+
 // 由归属 Game 组装的玩家权威跨服入房档案
 message CrossMemberProfile {
   CrossPlayerEndpoint endpoint = 1;
   string name = 2;
   Role role = 3;
+  CrossPlayerLootProfile loot_profile = 4;
+  // 本服已预扣的入场消耗明细（Typ=item, Id=ItemCfg.id, Val=数量）
+  repeated TypIDVal entry_costs = 5;
 }
 
 // ---------------- 底层房间席位跨服内部 RPC ----------------
@@ -40,6 +56,8 @@ message CrossJoinRoomAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
   repeated RoomChatMessage chat_history = 3;
+  // 预扣大于目标房间实际消耗时，由 Cross 即时退还的多余消耗明细
+  repeated TypIDVal refund_costs = 4;
 }
 
 message CrossLeaveRoomReq {
@@ -50,6 +68,12 @@ message CrossLeaveRoomReq {
 message CrossLeaveRoomAck {
   ErrCode code = 1;
   string room_id = 2;
+  // 准备期离开房间时退还的入场消耗明细
+  repeated TypIDVal refund_costs = 3;
+  int32 auto_claimed_chests = 4;
+  repeated RewardItem auto_claimed_rewards = 5;
+  int32 next_miss_gold_count = 6;
+  bool has_pity_update = 7;
 }
 
 message CrossSetRoomReadyReq {
@@ -130,6 +154,8 @@ message CrossJoinMultiRealmByCodeAck {
   ErrCode code = 1;
   RoomSnapshot room = 2;
   repeated RoomChatMessage chat_history = 3;
+  // 预扣大于目标房间实际消耗时，由 Cross 即时退还的多余消耗明细
+  repeated TypIDVal refund_costs = 4;
 }
 
 message CrossListMultiRealmRoomsReq {
@@ -202,6 +228,7 @@ message CrossSettleMultiRealmBattleReq {
   string battle_id = 3;
   BattleOutcome outcome = 4;
   CrossPlayerEndpoint operator = 5;
+  CrossPlayerLootProfile loot_profile = 6;
 }
 
 message CrossSettleMultiRealmBattleAck {
@@ -211,12 +238,20 @@ message CrossSettleMultiRealmBattleAck {
   int64 reward_count = 4;
   string point_name = 5;
   MultiRealmState state = 6;
+  bool chest_spawned = 7;
+  MultiRealmChestTier chest_tier = 8;
+  string chest_loot_tag = 9;
+  int32 chest_point_id = 10;
+  int32 next_miss_spawn_count = 11;
+  int32 next_miss_gold_count = 12;
+  bool has_pity_update = 13;
 }
 
 message CrossClaimMultiRealmChestReq {
   string room_id = 1;
   int32 point_id = 2;
   CrossPlayerEndpoint operator = 3;
+  CrossPlayerLootProfile loot_profile = 4;
 }
 
 message CrossClaimMultiRealmChestAck {
@@ -224,6 +259,23 @@ message CrossClaimMultiRealmChestAck {
   int32 reward_id = 2;
   int64 reward_count = 3;
   MultiRealmState state = 4;
+  repeated RewardItem rewards = 5;
+  MultiRealmChestTier chest_tier = 6;
+  string loot_tag = 7;
+  bool crit_triggered = 8;
+  int32 next_miss_gold_count = 9;
+  bool has_pity_update = 10;
+}
+
+// Cross 房间超时或异常关闭时，向成员归属 Game 节点投递的离线/异步兜底结算（退还准备期入场消耗或自动开启未领宝箱）
+message CrossMultiRealmSettlementDeliverNtf {
+  uint64 uid = 1;
+  string room_id = 2;
+  repeated TypIDVal refund_costs = 3;
+  int32 auto_claimed_chests = 4;
+  repeated RewardItem auto_claimed_rewards = 5;
+  int32 next_miss_gold_count = 6;
+  bool has_pity_update = 7;
 }
 
 // ---------------- 天梯赛玩法跨服内部 RPC（兼容 1v1 / 3v3 / 5v5） ----------------

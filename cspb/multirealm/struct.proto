@@ -17,7 +17,20 @@ enum MultiRealmPointStatus {
   MULTI_REALM_POINT_STATUS_CLEARED = 5;
 }
 
-// 多人秘境单个地图点位公共状态
+// 多人秘境动态个人宝箱品阶
+enum MultiRealmChestTier {
+  MULTI_REALM_CHEST_TIER_UNSPECIFIED = 0;
+  // 青木灵匣（灵品）
+  MULTI_REALM_CHEST_TIER_WOOD = 1;
+  // 玄玉宝匣（极品）
+  MULTI_REALM_CHEST_TIER_JADE = 2;
+  // 鎏金仙匣（圣品）
+  MULTI_REALM_CHEST_TIER_GOLD = 3;
+  // 鸿蒙神匣（神品）
+  MULTI_REALM_CHEST_TIER_DIVINE = 4;
+}
+
+// 多人秘境单个地图点位状态（公共怪物点与个人专属动态宝箱）
 message MultiRealmPoint {
   int32 point_id = 1;
   MultiRealmPointStatus status = 2;
@@ -32,6 +45,16 @@ message MultiRealmPoint {
   int64 reward_count = 11;
   uint64 fighting_uid = 12;
   uint32 fighter_count = 13;
+  // 仅动态个人宝箱填写：宝箱品阶
+  MultiRealmChestTier chest_tier = 14;
+  // 仅动态个人宝箱填写：本箱触发的专属高光/共鸣来源标签（不剧透具体奖励）
+  string loot_tag = 15;
+  // 仅动态个人宝箱填写：归属玩家 UID（公共怪物点为 0）
+  uint64 owner_uid = 16;
+  // 仅动态个人宝箱填写：爆出该宝箱的来源怪物点位编号
+  int32 source_point_id = 17;
+  // 仅动态个人宝箱填写：爆出该宝箱的来源怪物名称
+  string source_name = 18;
 }
 
 // 房间内队员在平面地图上的交战与落点状态
