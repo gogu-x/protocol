@@ -28,6 +28,7 @@ message GMPresenceAck {
   GMAuth auth = 1;
   bool known = 2;
   bool open = 3;
+  int64 open_time = 4; // 开服时间（Unix 秒），0 表示未配置。
 }
 
 // 仅按目标 UID 查询网关归属，不加载角色。

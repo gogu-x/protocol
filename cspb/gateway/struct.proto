@@ -55,3 +55,15 @@ message ServerAccount {
   // 玩家编号
   uint64 uid = 2;
 }
+
+// 区服目录信息（由 GMT 同步至平台并经网关下发）
+message ServerEntry {
+  // 服务器编号
+  uint32 server_id = 1;
+  // 服务器名称
+  string name = 2;
+  // 是否开放（false 表示维护中）
+  bool open = 3;
+  // 开服时间（Unix 秒，0 表示未设置/立即生效）
+  int64 open_time = 4;
+}
