@@ -5,9 +5,9 @@ option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_equipment";
 import "cspb/common/error.proto";
 import "cspb/equipment/struct.proto";
 
-// 查询角色装备响应
+// 查询角色灵装响应
 message GetRoleEquipmentAck {
-  // 角色装备数据
+  // 角色灵装数据
   RoleEquipmentData data = 1;
   // 请求流水号
   uint64 request_id = 2;
@@ -15,9 +15,19 @@ message GetRoleEquipmentAck {
   ErrCode code = 3;
 }
 
-// 更换角色装备响应
-message ChangeRoleEquipmentAck {
-  // 角色装备数据
+// 强化升级角色灵装响应
+message UpgradeRoleEquipmentAck {
+  // 最新角色灵装数据
+  RoleEquipmentData data = 1;
+  // 请求流水号
+  uint64 request_id = 2;
+  // 请求处理结果
+  ErrCode code = 3;
+}
+
+// 升阶突破角色灵装响应
+message AscendRoleEquipmentAck {
+  // 最新角色灵装数据
   RoleEquipmentData data = 1;
   // 请求流水号
   uint64 request_id = 2;

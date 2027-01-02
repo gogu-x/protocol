@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_extraction";
+
+// 查询玩家当前搜打撤状态（空闲 / 匹配中 / 进行中房间恢复）。
+message GetExtractionInfoReq {}
+
+// 免门票发起幽冥灵脉搜打撤匹配（可选带入 0~3 颗疗伤丹，超 15 秒自动补 AI 小队）。
+message StartExtractionMatchReq {
+  int32 pill_item_id = 1;
+  int32 pill_count = 2;
+}
+
+// 取消搜打撤匹配。
+message CancelExtractionMatchReq {}
+
+// 跃迁至目标点位并交互（打野怪 / 攻仙冢首领 / 踩灵泉回血）。
+message MoveExtractionPointReq {
+  string room_id = 1;
+  int32 point_id = 2;
+}
+
+// 向暴露脉冲或附近未受保护的敌队（真人或 AI）发起御剑截杀。
+message InterceptExtractionTeamReq {
+  string room_id = 1;
+  int32 target_team_id = 2;
+}
+
+// 在大地图（尤其战后 5 秒敛息保护期内）快捷服药回血（+40% 气血）。
+message UseExtractionPillReq {
+  string room_id = 1;
+}
+
+// 将乾坤行囊中的指定灵匣换入本命保底囊，或主动丢弃腾出格子。
+message SwapExtractionSafeReq {
+  string room_id = 1;
+  string satchel_item_uid = 2;
+  bool discard = 3;
+}
+
+// 拾取地图上敌队爆出的遗落宝匣（舔包）。
+message LootExtractionBagReq {
+  string room_id = 1;
+  int32 bag_id = 2;
+  string item_uid = 3;
+}
+
+// 抵达已开启的遁空阵并开始 15 秒聚灵撤离读条（提前解除保护罩并广播蓝光）。
+message StartExtractionPortalReq {
+  string room_id = 1;
+  int32 portal_point_id = 2;
+}
+
+// 主动退出当前搜打撤对局（仅带走保底囊物品）。
+message LeaveExtractionRoomReq {
+  string room_id = 1;
+}

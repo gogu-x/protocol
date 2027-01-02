@@ -22,6 +22,8 @@ enum BattleType {
   BATTLE_TYPE_REALM = 6;
   // 多人秘境探索（单人直开与组队共斗共用，进度与点位归属当前房间）。
   BATTLE_TYPE_MULTI_REALM = 7;
+  // 幽冥灵脉搜打撤战斗（支持跨战血量继承，兼容 PvE、真人 PvP 与 AI 遭遇战）。
+  BATTLE_TYPE_EXTRACTION = 8;
 }
 
 // 秘境已探明的点。坐标以地图左上为原点，宽高均为 1024。
@@ -60,6 +62,79 @@ enum BattleOutcome {
   BATTLE_OUTCOME_DEFENDER_WIN = 2;
   // 平局
   BATTLE_OUTCOME_DRAW = 3;
+  // 开战前加载屏障超时或异常流局（无胜负，玩法按无损取消回滚）
+  BATTLE_OUTCOME_CANCELLED = 4;
+}
+
+// 多人开战加载就绪屏障超时后的处置策略
+enum BattleReadyTimeoutPolicy {
+  // 未指定（默认按强制开战处理）
+  BATTLE_READY_TIMEOUT_POLICY_UNSPECIFIED = 0;
+  // 超时未全员就绪则流局取消（下发 BATTLE_OUTCOME_CANCELLED，适合天梯等防挂机局玩法）
+  BATTLE_READY_TIMEOUT_POLICY_ABORT = 1;
+  // 超时直接强制开战并对未就绪玩家启动托管（适合搜打撤截杀等防拔网线逃战玩法）
+  BATTLE_READY_TIMEOUT_POLICY_FORCE_START = 2;
+}
+
+// 多人开战加载页单名参战成员的玩法无关展示摘要
+message BattleLoadingMemberMeta {
+  // 玩家 UID（AI/怪物为 0）
+  uint64 uid = 1;
+  // 所属阵营
+  BattleTeam team = 2;
+  // 展示名称
+  string name = 3;
+  // 角色外观编号
+  int32 appearance_id = 4;
+  // 修炼境界编号
+  int32 realm_id = 5;
+  // 是否为机器人/怪物单位
+  bool is_bot = 6;
+  // 身份标签（如 "真人" / "道影" / "截杀目标"）
+  string tag = 7;
+  // 副标题说明（如 "筑基中期 · 玄阶二段" / "气血 82% · 携 3 匣"）
+  string subtitle = 8;
+  // 战绩/资产摘要行（如 "1506 分 · 胜率 64%" / "携带估值 3200"）
+  string stat_line = 9;
+  // 右侧徽章标题（如 "本境排名" / "剩余气血"）
+  string badge_label = 10;
+  // 右侧徽章数值（如 "#9" / "82%"）
+  string badge_value = 11;
+  // 机器人/怪物立绘回退配置编号（BattleMonsterCfg.id）
+  int32 monster_config_id = 12;
+}
+
+// 公共多人开战加载就绪屏障配置（挂在 StartBattleReq 上，由 BattleActor 统一驱动起跑门）
+message BattleReadyBarrier {
+  // 是否启用加载就绪屏障
+  bool enabled = 1;
+  // 触发屏障所需的最小真人数（<=0 时默认为 2；设为 1 时单人战也会等客户端加载完再起表）
+  int32 min_humans = 2;
+  // 最长等待全员就绪时长（毫秒，<=0 时默认 15000ms）
+  int32 wait_timeout_ms = 3;
+  // 全员就绪后的同步点火延时（毫秒，用于对齐前端淡出动画，默认 300ms）
+  int32 start_delay_ms = 4;
+  // 等待超时后的处置策略（流局或强制开战）
+  BattleReadyTimeoutPolicy timeout_policy = 5;
+  // 服务端统一指定的战场场景标识（确保双端加载同一张底图）
+  string stage_scene = 6;
+  // 加载页主标题（如 "幽冥古脉 · 御剑截杀" / "登仙台 · 同境论道"）
+  string mode_title = 7;
+  // 加载页副标题（如 "九霄星月 · 真人截杀"）
+  string mode_subtitle = 8;
+  // 加载页视觉主题标识（"standard" / "ladder_vs" / "extraction_vs"）
+  string vs_theme = 9;
+  // 参战成员展示摘要列表（为空时由 BattleActor 按参战名单自动兜底生成）
+  repeated BattleLoadingMemberMeta members = 10;
+}
+
+// 加载屏障中单名参战者的实时进度快照
+message BattleLoadingMemberState {
+  BattleLoadingMemberMeta meta = 1;
+  // 当前客户端加载进度（0~100）
+  int32 progress_pct = 2;
+  // 是否已上报资源与预热就绪
+  bool ready = 3;
 }
 
 // 技能目标选择规则
@@ -162,16 +237,14 @@ message RoleSkill {
   int32 level = 2;
 }
 
-// 角色携带的装备成长快照
+// 角色携带的灵装成长快照
 message RoleEquip {
-  // 装备实例编号
-  string equip_id = 1;
-  // 装备配置编号
-  int32 equip_config_id = 2;
-  // 等级
-  int32 level = 3;
-  // 精炼等级
-  int32 refine_level = 4;
+  // 灵装配置编号
+  int32 equip_config_id = 1;
+  // 强化等级
+  int32 level = 2;
+  // 品阶等级（1=凡品 ~ 6=神品）
+  int32 tier = 3;
 }
 
 // 角色携带的已解封法宝战斗快照（所有已解封法宝均自动带入战场）
@@ -216,6 +289,8 @@ message Role {
   int32 spirit_sword_id = 12;
   // 所有已解封自动带入战场的法宝主动神通列表
   repeated RoleFabao fabaos = 13;
+  // 入场初始气血千分比（0 表示默认 1000 满血，1~1000 用于搜打撤等跨战血量继承玩法）。
+  int32 initial_hp_permille = 14;
   reserved 9, 11;
   reserved "passive_ids", "passive_levels";
 }

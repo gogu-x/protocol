@@ -46,6 +46,14 @@ enum ErrCode {
   EQUIPMENT_UNAVAILABLE = -4101;
   // 装备无效
   INVALID_EQUIPMENT = -4102;
+  // 装备强化或升阶材料不足
+  INSUFFICIENT_EQUIPMENT_MATERIAL = -4103;
+  // 装备强化等级尚未达到升阶要求
+  EQUIPMENT_TIER_LEVEL_REQUIRED = -4104;
+  // 装备已达到最高品阶
+  EQUIPMENT_MAX_TIER_REACHED = -4105;
+  // 当前品阶等级已满，请先升阶突破
+  EQUIPMENT_ASCEND_REQUIRED = -4106;
   // 魂玉重复镶嵌
   DUPLICATE_JADE = -4201;
   // 已达到等级上限
@@ -156,6 +164,28 @@ enum ErrCode {
   LADDER_SEASON_SETTLING = -8107;
   // 无效的天梯请求或模式参数
   INVALID_LADDER_REQUEST = -8108;
+  // 已在幽冥灵脉搜打撤匹配队列中
+  EXTRACTION_ALREADY_MATCHING = -8201;
+  // 当前不在幽冥灵脉匹配队列中
+  EXTRACTION_NOT_MATCHING = -8202;
+  // 当前不在幽冥灵脉对局房间内
+  EXTRACTION_NOT_IN_ROOM = -8203;
+  // 无效的幽冥灵脉操作请求
+  EXTRACTION_INVALID_REQUEST = -8204;
+  // 目标正处于战后敛息保护期，暂不可截杀
+  EXTRACTION_TARGET_PROTECTED = -8205;
+  // 目标正在战斗中，暂不可截杀
+  EXTRACTION_TARGET_IN_BATTLE = -8206;
+  // 可用疗伤丹不足
+  EXTRACTION_INSUFFICIENT_PILL = -8207;
+  // 乾坤行囊已满，请先整理或替换
+  EXTRACTION_SATCHEL_FULL = -8208;
+  // 遁空撤离阵尚未开启或已被占用关闭
+  EXTRACTION_PORTAL_UNAVAILABLE = -8209;
+  // 当前正在战斗中，暂不可执行大地图操作
+  EXTRACTION_IN_BATTLE = -8210;
+  // 本局已被淘汰或已撤离
+  EXTRACTION_ELIMINATED = -8211;
   // 聊天服务不可用
   CHAT_UNAVAILABLE = -9001;
   // 聊天请求超时

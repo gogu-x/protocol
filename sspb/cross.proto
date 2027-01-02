@@ -5,6 +5,7 @@ option go_package = "github.com/gogu-x/gogs/pb/sspb";
 import "cspb/battle/struct.proto";
 import "cspb/common/error.proto";
 import "cspb/common/struct.proto";
+import "cspb/extraction/struct.proto";
 import "cspb/ladder/struct.proto";
 import "cspb/multirealm/struct.proto";
 import "cspb/room/struct.proto";
@@ -385,6 +386,7 @@ message CrossLadderBattlePreparedNtf {
   BattleTeam team = 7;
   LadderMode mode = 8;
   Role role = 9;
+  int32 reconnect_sec = 10;
 }
 
 // 战斗终局后 Game 将结果回报 Cross 完成强幂等结算
@@ -423,4 +425,180 @@ message BattlePlayerConnectionNtf {
   string battle_id = 1;
   uint64 uid = 2;
   bool online = 3;
+}
+
+// ---------------- 幽冥灵脉搜打撤玩法跨服内部 RPC ----------------
+
+// 由归属 Game 组装的搜打撤权威玩家档案（免门票，仅带入可选疗伤丹与掉落画像）。
+message CrossExtractionProfile {
+  CrossPlayerEndpoint endpoint = 1;
+  string name = 2;
+  int32 appearance_id = 3;
+  int32 realm_id = 4;
+  Role role = 5;
+  CrossPlayerLootProfile loot_profile = 6;
+  int32 pill_item_id = 7;
+  int32 pill_count = 8;
+}
+
+message CrossGetExtractionInfoReq {
+  CrossPlayerEndpoint operator = 1;
+  int32 realm_id = 2;
+}
+
+message CrossGetExtractionInfoAck {
+  ErrCode code = 1;
+  ExtractionPhase phase = 2;
+  int32 bracket_id = 3;
+  int64 match_started_unix_ms = 4;
+  int32 matched_humans = 5;
+  int32 target_teams = 6;
+  int32 ai_fill_sec = 7;
+  ExtractionState state = 8;
+}
+
+message CrossStartExtractionMatchReq {
+  CrossExtractionProfile profile = 1;
+}
+
+message CrossStartExtractionMatchAck {
+  ErrCode code = 1;
+  int64 match_started_unix_ms = 2;
+  int32 ai_fill_sec = 3;
+}
+
+message CrossCancelExtractionMatchReq {
+  CrossPlayerEndpoint operator = 1;
+}
+
+message CrossCancelExtractionMatchAck {
+  ErrCode code = 1;
+  int32 refund_pill_item_id = 2;
+  int32 refund_pill_count = 3;
+}
+
+message CrossMoveExtractionPointReq {
+  string room_id = 1;
+  int32 point_id = 2;
+  CrossPlayerEndpoint operator = 3;
+}
+
+message CrossMoveExtractionPointAck {
+  ErrCode code = 1;
+  string battle_id = 2;
+  ExtractionState state = 3;
+}
+
+message CrossInterceptExtractionTeamReq {
+  string room_id = 1;
+  int32 target_team_id = 2;
+  CrossPlayerEndpoint operator = 3;
+}
+
+message CrossInterceptExtractionTeamAck {
+  ErrCode code = 1;
+  string battle_id = 2;
+  ExtractionState state = 3;
+}
+
+message CrossUseExtractionPillReq {
+  string room_id = 1;
+  CrossPlayerEndpoint operator = 2;
+}
+
+message CrossUseExtractionPillAck {
+  ErrCode code = 1;
+  int32 hp_permille = 2;
+  int32 pills_left = 3;
+  ExtractionState state = 4;
+}
+
+message CrossSwapExtractionSafeReq {
+  string room_id = 1;
+  string satchel_item_uid = 2;
+  bool discard = 3;
+  CrossPlayerEndpoint operator = 4;
+}
+
+message CrossSwapExtractionSafeAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+message CrossLootExtractionBagReq {
+  string room_id = 1;
+  int32 bag_id = 2;
+  string item_uid = 3;
+  CrossPlayerEndpoint operator = 4;
+}
+
+message CrossLootExtractionBagAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+message CrossStartExtractionPortalReq {
+  string room_id = 1;
+  int32 portal_point_id = 2;
+  CrossPlayerEndpoint operator = 3;
+}
+
+message CrossStartExtractionPortalAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+message CrossLeaveExtractionRoomReq {
+  string room_id = 1;
+  CrossPlayerEndpoint operator = 2;
+}
+
+message CrossLeaveExtractionRoomAck {
+  ErrCode code = 1;
+  ExtractionSettlementDetail settlement = 2;
+}
+
+// Cross 在选定 Battle 节点并创建搜打撤战斗后通知参战玩家归属 Game 的 BATTLE_CLIENT 完成本地预登记。
+message CrossExtractionBattlePreparedNtf {
+  uint64 uid = 1;
+  string room_id = 2;
+  string battle_id = 3;
+  uint32 battle_server_id = 4;
+  uint32 battle_node_id = 5;
+  BattleTeam team = 6;
+  Role role = 7;
+  int32 reconnect_sec = 8;
+}
+
+// 通用跨服/多玩法战斗预登记通知（供新玩法直接复用，免去重复定义专属 PreparedNtf）。
+message CrossBattlePreparedNtf {
+  uint64 uid = 1;
+  BattleType battle_type = 2;
+  string room_id = 3;
+  string business_id = 4;
+  string battle_id = 5;
+  uint32 battle_server_id = 6;
+  uint32 battle_node_id = 7;
+  BattleTeam team = 8;
+  int32 reconnect_sec = 9;
+}
+
+// 搜打撤单场战斗终局后，Game 将结果与各单位终局血量回报给 Cross 房间完成血量继承、5s保护期与爆箱/舔包结算。
+message CrossSettleExtractionBattleReq {
+  string room_id = 1;
+  string battle_id = 2;
+  BattleOutcome outcome = 3;
+  repeated BattleUnitResult units = 4;
+  CrossPlayerEndpoint operator = 5;
+}
+
+message CrossSettleExtractionBattleAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+// Cross 撤离或淘汰结算后向玩家归属 Game 节点投递的幂等发奖消息（离线时拉起临时 PlayerActor 接单）。
+message CrossExtractionSettlementDeliverNtf {
+  uint64 uid = 1;
+  ExtractionSettlementDetail detail = 2;
 }

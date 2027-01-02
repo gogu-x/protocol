@@ -1,0 +1,171 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_extraction";
+
+import "cspb/common/struct.proto";
+
+// 玩家当前所处的幽冥灵脉搜打撤阶段。
+enum ExtractionPhase {
+  EXTRACTION_PHASE_UNSPECIFIED = 0;
+  EXTRACTION_PHASE_IDLE = 1;
+  EXTRACTION_PHASE_MATCHING = 2;
+  EXTRACTION_PHASE_PLAYING = 3;
+  EXTRACTION_PHASE_EXTRACTED = 4;
+  EXTRACTION_PHASE_ELIMINATED = 5;
+}
+
+// 地图点位类型。
+enum ExtractionPointKind {
+  EXTRACTION_POINT_KIND_UNSPECIFIED = 0;
+  EXTRACTION_POINT_KIND_MONSTER = 1;
+  EXTRACTION_POINT_KIND_BOSS = 2;
+  EXTRACTION_POINT_KIND_PORTAL = 3;
+  EXTRACTION_POINT_KIND_SPRING = 4;
+}
+
+// 地图点位实时状态。
+enum ExtractionPointStatus {
+  EXTRACTION_POINT_STATUS_UNSPECIFIED = 0;
+  EXTRACTION_POINT_STATUS_HIDDEN = 1;
+  EXTRACTION_POINT_STATUS_VISIBLE = 2;
+  EXTRACTION_POINT_STATUS_FIGHTING = 3;
+  EXTRACTION_POINT_STATUS_CLEARED = 4;
+  EXTRACTION_POINT_STATUS_PORTAL_LOCKED = 5;
+  EXTRACTION_POINT_STATUS_PORTAL_OPEN = 6;
+  EXTRACTION_POINT_STATUS_PORTAL_CHANNELING = 7;
+  EXTRACTION_POINT_STATUS_PORTAL_CLOSED = 8;
+}
+
+// 搜打撤灵匣品阶（复用多人秘境四档体系）。
+enum ExtractionChestTier {
+  EXTRACTION_CHEST_TIER_UNSPECIFIED = 0;
+  EXTRACTION_CHEST_TIER_WOOD = 1;
+  EXTRACTION_CHEST_TIER_JADE = 2;
+  EXTRACTION_CHEST_TIER_GOLD = 3;
+  EXTRACTION_CHEST_TIER_DIVINE = 4;
+}
+
+// 局内行囊或保底囊内的单件战利品（未解封灵匣）。
+message ExtractionLootItem {
+  string item_uid = 1;
+  ExtractionChestTier tier = 2;
+  string name = 3;
+  int64 est_value = 4;
+  string source_name = 5;
+  bool is_boss_source = 6;
+}
+
+// 1024×1024 地图单个点位快照。
+message ExtractionPoint {
+  int32 point_id = 1;
+  ExtractionPointKind kind = 2;
+  ExtractionPointStatus status = 3;
+  int32 x = 4;
+  int32 y = 5;
+  int32 monster_id = 6;
+  string name = 7;
+  int32 fighting_team_id = 8;
+  int32 channel_team_id = 9;
+  int64 channel_end_unix_ms = 10;
+  int64 unlock_unix_ms = 11;
+}
+
+// 队伍淘汰后原地爆出的遗落宝匣（可舔包拾取）。
+message ExtractionDropBag {
+  int32 bag_id = 1;
+  int32 x = 2;
+  int32 y = 3;
+  string owner_name = 4;
+  repeated ExtractionLootItem items = 5;
+}
+
+// 携带鎏金/鸿蒙高阶灵匣时每 8 秒暴露的灵光脉冲。
+message ExtractionPulse {
+  int32 team_id = 1;
+  string team_name = 2;
+  int32 x = 3;
+  int32 y = 4;
+  ExtractionChestTier highest_tier = 5;
+  int64 pulse_unix_ms = 6;
+}
+
+// 局内各阵营队伍公开摘要（含 AI 补位小队）。
+message ExtractionTeamView {
+  int32 team_id = 1;
+  string name = 2;
+  bool is_ai = 3;
+  bool alive = 4;
+  bool extracted = 5;
+  bool in_battle = 6;
+  int32 x = 7;
+  int32 y = 8;
+  int32 hp_permille = 9;
+  int64 protect_until_unix_ms = 10;
+  ExtractionChestTier highest_tier = 11;
+  int32 extracting_portal_id = 12;
+  int64 extract_end_unix_ms = 13;
+  int32 loot_count = 14;
+}
+
+// 玩家本人在搜打撤局内的权威状态。
+message ExtractionUnitSelf {
+  uint64 uid = 1;
+  int32 team_id = 2;
+  ExtractionPhase phase = 3;
+  int32 current_point_id = 4;
+  int32 x = 5;
+  int32 y = 6;
+  int32 hp_permille = 7;
+  // 战后 5 秒敛息保护截止时间（Unix 毫秒，0 表示无保护）。
+  int64 protect_until_unix_ms = 8;
+  // 剩余可用疗伤丹数量（含开局带入与图内拾取）。
+  int32 pills_left = 9;
+  // 开局带入的丹药道具配置编号（用于结算退还未使用丹药）。
+  int32 carry_pill_item_id = 10;
+  // 当前进行中的战斗编号（为空表示处于大地图）。
+  string active_battle_id = 11;
+  // 本命保底囊（1 格，绝不掉落）。
+  repeated ExtractionLootItem safe_pouch = 12;
+  // 乾坤行囊（最多 6 格，淘汰时爆出 60% 化作遗落宝匣）。
+  repeated ExtractionLootItem satchel = 13;
+  int64 est_total_value = 14;
+  int32 kills = 15;
+  int32 extracting_portal_id = 16;
+  int64 extract_end_unix_ms = 17;
+}
+
+// 搜打撤单局完整地图与状态快照。
+message ExtractionState {
+  string room_id = 1;
+  int32 bracket_id = 2;
+  int64 started_unix_ms = 3;
+  int64 end_unix_ms = 4;
+  int64 server_unix_ms = 5;
+  int32 toxic_center_x = 6;
+  int32 toxic_center_y = 7;
+  int32 toxic_radius = 8;
+  int64 next_shrink_unix_ms = 9;
+  int32 alive_teams = 10;
+  int32 total_teams = 11;
+  ExtractionUnitSelf self_unit = 12;
+  repeated ExtractionTeamView teams = 13;
+  repeated ExtractionPoint points = 14;
+  repeated ExtractionDropBag drop_bags = 15;
+  repeated ExtractionPulse pulses = 16;
+}
+
+// 单局搜打撤撤离或淘汰的最终验货结算明细。
+message ExtractionSettlementDetail {
+  string settlement_id = 1;
+  string room_id = 2;
+  bool extracted = 3;
+  string reason = 4;
+  int32 kills = 5;
+  int32 brought_out_chests = 6;
+  int32 dropped_chests = 7;
+  int32 crit_bonus_pct = 8;
+  repeated RewardItem rewards = 9;
+  int32 refund_pill_item_id = 10;
+  int32 refund_pill_count = 11;
+  int64 est_total_value = 12;
+}

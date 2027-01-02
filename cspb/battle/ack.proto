@@ -145,3 +145,29 @@ message SurrenderBattleAck {
   string battle_id = 1;
   ErrCode code = 2;
 }
+
+// 多人开战加载进度/就绪上报回执。
+message BattleLoadProgressAck {
+  ErrCode code = 1;
+  string battle_id = 2;
+}
+
+// 多人开战加载屏障实时同步通知（由 BattleActor 直接驱动所有真人客户端进入统一加载页并同步双方加载进度）。
+message BattleLoadingNtf {
+  string battle_id = 1;
+  uint64 uid = 2;
+  BattleType battle_type = 3;
+  string room_id = 4;
+  string business_id = 5;
+  BattleTeam self_team = 6;
+  string stage_scene = 7;
+  string mode_title = 8;
+  string mode_subtitle = 9;
+  string vs_theme = 10;
+  int64 deadline_unix_ms = 11;
+  bool all_ready = 12;
+  int64 start_at_unix_ms = 13;
+  bool cancelled = 14;
+  string cancel_reason = 15;
+  repeated BattleLoadingMemberState members = 16;
+}

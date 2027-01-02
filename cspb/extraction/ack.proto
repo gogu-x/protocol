@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_extraction";
+
+import "cspb/common/error.proto";
+import "cspb/extraction/struct.proto";
+
+// 查询当前搜打撤状态响应。
+message GetExtractionInfoAck {
+  ErrCode code = 1;
+  ExtractionPhase phase = 2;
+  int32 bracket_id = 3;
+  int64 match_started_unix_ms = 4;
+  int32 matched_humans = 5;
+  int32 target_teams = 6;
+  int32 ai_fill_sec = 7;
+  ExtractionState state = 8;
+}
+
+// 开始匹配响应。
+message StartExtractionMatchAck {
+  ErrCode code = 1;
+  int64 match_started_unix_ms = 2;
+  int32 ai_fill_sec = 3;
+}
+
+// 取消匹配响应。
+message CancelExtractionMatchAck {
+  ErrCode code = 1;
+}
+
+// 点位跃迁/交互响应。
+message MoveExtractionPointAck {
+  ErrCode code = 1;
+  string battle_id = 2;
+  ExtractionState state = 3;
+}
+
+// 发起截杀响应。
+message InterceptExtractionTeamAck {
+  ErrCode code = 1;
+  string battle_id = 2;
+  ExtractionState state = 3;
+}
+
+// 快捷服药响应。
+message UseExtractionPillAck {
+  ErrCode code = 1;
+  int32 hp_permille = 2;
+  int32 pills_left = 3;
+  ExtractionState state = 4;
+}
+
+// 保底囊互换/丢弃响应。
+message SwapExtractionSafeAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+// 舔包拾取响应。
+message LootExtractionBagAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+// 开启遁空阵撤离读条响应。
+message StartExtractionPortalAck {
+  ErrCode code = 1;
+  ExtractionState state = 2;
+}
+
+// 主动退出房间响应。
+message LeaveExtractionRoomAck {
+  ErrCode code = 1;
+  ExtractionSettlementDetail settlement = 2;
+}
+
+// 匹配进度 / 取消实时推送。
+message ExtractionMatchUpdateNtf {
+  ExtractionPhase phase = 1;
+  int32 matched_humans = 2;
+  int32 target_teams = 3;
+  int64 match_started_unix_ms = 4;
+  int32 ai_fill_sec = 5;
+  string reason = 6;
+}
+
+// 搜打撤大地图全量状态推送。
+message ExtractionStateNtf {
+  ExtractionState state = 1;
+}
+
+// 局内关键事件横幅推送（缩圈、仙冢解封、红光暴露、截杀播报、遁空阵开启）。
+message ExtractionEventNtf {
+  string room_id = 1;
+  string event_type = 2;
+  string message = 3;
+  int64 unix_ms = 4;
+}
+
+// 搜打撤点位或截杀战斗已建好，通知客户端切入实时战斗。
+message ExtractionBattleReadyNtf {
+  string room_id = 1;
+  string battle_id = 2;
+  string title = 3;
+  bool is_pvp = 4;
+  int32 target_point_id = 5;
+  int32 target_team_id = 6;
+}
+
+// 搜打撤撤离成功或淘汰的最终结算推送。
+message ExtractionSettledNtf {
+  ExtractionSettlementDetail detail = 1;
+}

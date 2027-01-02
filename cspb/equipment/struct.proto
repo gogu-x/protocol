@@ -4,49 +4,26 @@ option go_package = "github.com/gogu-x/gogs/pb/cspb/pb_equipment";
 
 import "cspb/common/struct.proto";
 
-// 装备槽位；客户端展示文字仅由客户端本地化，服务端使用枚举进行校验
-enum EquipSlot {
-  // 未指定
-  EQUIP_SLOT_UNSPECIFIED = 0;
-  reserved 1;
-  reserved "EQUIP_SLOT_WEAPON";
-  // 头部
-  EQUIP_SLOT_HEAD = 2;
-  // 身体
-  EQUIP_SLOT_BODY = 3;
-  // 手部
-  EQUIP_SLOT_HAND = 4;
-  // 腰部
-  EQUIP_SLOT_WAIST = 5;
-  // 脚部
-  EQUIP_SLOT_FOOT = 6;
-}
-
-// 装备条目
+// 灵装条目（按 BattleEquipCfg.id 索引，无需槽位）
 message EquipmentItem {
-  // 实例编号
-  string instance_id = 1;
-  // 配置编号，对应 ItemCfg.id，名称和图标从 ItemCfg 读取
-  int32 config_id = 2;
-  // 等级
-  int32 level = 3;
-  // 精炼等级
-  int32 refine_level = 4;
-  // 是否已穿戴
-  bool equipped = 5;
-  // 装备提供的属性词条
-  repeated BuffValue buffs = 6;
+  // 灵装配置编号，对应 BattleEquipCfg.id
+  int32 config_id = 1;
+  // 强化等级（从 1 开始）
+  int32 level = 2;
+  // 品阶等级（1=凡品 ~ 6=神品）
+  int32 tier = 3;
+  // 当前生效属性词条（已计入强化等级与品阶倍率）
+  repeated BuffValue buffs = 4;
 }
 
-
-// 角色装备数据
+// 角色灵装养成数据
 message RoleEquipmentData {
   // 角色实例编号
   string role_id = 1;
   // 角色等级
   int32 role_level = 2;
-  // 已穿戴装备的属性词条汇总
+  // 全部灵装的属性词条汇总
   repeated BuffValue buffs = 3;
-  // 装备列表
+  // 灵装列表
   repeated EquipmentItem items = 4;
 }
